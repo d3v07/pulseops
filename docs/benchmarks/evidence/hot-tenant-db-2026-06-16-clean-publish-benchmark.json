@@ -1,0 +1,541 @@
+{
+  "run_id": "2026-06-16-clean-publish-benchmark",
+  "captured_at": "2026-06-16T21:23:17.206Z",
+  "manifest": {
+    "path": "tmp/clean-publish-benchmark-tenants.json",
+    "counts": {
+      "total": 100,
+      "hot": 1,
+      "medium": 10,
+      "quiet": 89
+    }
+  },
+  "total_events": 425,
+  "tenant_distribution": [
+    {
+      "tenant_class": "hot",
+      "events": 322,
+      "orgs": 1,
+      "projects": 1,
+      "synthetic_tenants": 1,
+      "first_event_timestamp": "2026-06-16T21:22:49.484Z",
+      "last_event_timestamp": "2026-06-16T21:23:14.106Z",
+      "first_received_at": "2026-06-16T21:22:49.491Z",
+      "last_received_at": "2026-06-16T21:23:14.114Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "events": 75,
+      "orgs": 53,
+      "projects": 53,
+      "synthetic_tenants": 53,
+      "first_event_timestamp": "2026-06-16T21:22:49.814Z",
+      "last_event_timestamp": "2026-06-16T21:23:13.488Z",
+      "first_received_at": "2026-06-16T21:22:49.820Z",
+      "last_received_at": "2026-06-16T21:23:13.491Z"
+    },
+    {
+      "tenant_class": "medium",
+      "events": 28,
+      "orgs": 10,
+      "projects": 10,
+      "synthetic_tenants": 10,
+      "first_event_timestamp": "2026-06-16T21:22:51.109Z",
+      "last_event_timestamp": "2026-06-16T21:23:14.295Z",
+      "first_received_at": "2026-06-16T21:22:51.118Z",
+      "last_received_at": "2026-06-16T21:23:14.303Z"
+    }
+  ],
+  "top_tenants": [
+    {
+      "tenant_class": "hot",
+      "tenant_id": "tenant_001",
+      "org_id": "00000000-0000-4000-8000-0000000f4241",
+      "project_id": "00000000-0000-4000-8000-0000001e8481",
+      "events": 322,
+      "users": 322,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:49.484Z",
+      "last_event_timestamp": "2026-06-16T21:23:14.106Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_006",
+      "org_id": "00000000-0000-4000-8000-0000000f4246",
+      "project_id": "00000000-0000-4000-8000-0000001e8486",
+      "events": 5,
+      "users": 5,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:59.419Z",
+      "last_event_timestamp": "2026-06-16T21:23:14.295Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_004",
+      "org_id": "00000000-0000-4000-8000-0000000f4244",
+      "project_id": "00000000-0000-4000-8000-0000001e8484",
+      "events": 4,
+      "users": 4,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:54.821Z",
+      "last_event_timestamp": "2026-06-16T21:23:11.050Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_005",
+      "org_id": "00000000-0000-4000-8000-0000000f4245",
+      "project_id": "00000000-0000-4000-8000-0000001e8485",
+      "events": 4,
+      "users": 4,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:51.109Z",
+      "last_event_timestamp": "2026-06-16T21:23:10.474Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_014",
+      "org_id": "00000000-0000-4000-8000-0000000f424e",
+      "project_id": "00000000-0000-4000-8000-0000001e848e",
+      "events": 3,
+      "users": 3,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:49.814Z",
+      "last_event_timestamp": "2026-06-16T21:23:00.221Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_007",
+      "org_id": "00000000-0000-4000-8000-0000000f4247",
+      "project_id": "00000000-0000-4000-8000-0000001e8487",
+      "events": 3,
+      "users": 3,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:23:04.470Z",
+      "last_event_timestamp": "2026-06-16T21:23:08.468Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_030",
+      "org_id": "00000000-0000-4000-8000-0000000f425e",
+      "project_id": "00000000-0000-4000-8000-0000001e849e",
+      "events": 3,
+      "users": 3,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:51.558Z",
+      "last_event_timestamp": "2026-06-16T21:23:05.470Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_067",
+      "org_id": "00000000-0000-4000-8000-0000000f4283",
+      "project_id": "00000000-0000-4000-8000-0000001e84c3",
+      "events": 3,
+      "users": 3,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:53.961Z",
+      "last_event_timestamp": "2026-06-16T21:23:02.869Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_022",
+      "org_id": "00000000-0000-4000-8000-0000000f4256",
+      "project_id": "00000000-0000-4000-8000-0000001e8496",
+      "events": 3,
+      "users": 3,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:50.808Z",
+      "last_event_timestamp": "2026-06-16T21:23:09.523Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_010",
+      "org_id": "00000000-0000-4000-8000-0000000f424a",
+      "project_id": "00000000-0000-4000-8000-0000001e848a",
+      "events": 3,
+      "users": 3,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:53.582Z",
+      "last_event_timestamp": "2026-06-16T21:23:10.177Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_036",
+      "org_id": "00000000-0000-4000-8000-0000000f4264",
+      "project_id": "00000000-0000-4000-8000-0000001e84a4",
+      "events": 3,
+      "users": 3,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:52.038Z",
+      "last_event_timestamp": "2026-06-16T21:23:01.321Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_082",
+      "org_id": "00000000-0000-4000-8000-0000000f4292",
+      "project_id": "00000000-0000-4000-8000-0000001e84d2",
+      "events": 3,
+      "users": 3,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:54.722Z",
+      "last_event_timestamp": "2026-06-16T21:23:08.072Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_019",
+      "org_id": "00000000-0000-4000-8000-0000000f4253",
+      "project_id": "00000000-0000-4000-8000-0000001e8493",
+      "events": 2,
+      "users": 2,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:23:00.470Z",
+      "last_event_timestamp": "2026-06-16T21:23:04.920Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_053",
+      "org_id": "00000000-0000-4000-8000-0000000f4275",
+      "project_id": "00000000-0000-4000-8000-0000001e84b5",
+      "events": 2,
+      "users": 2,
+      "event_names": 2,
+      "first_event_timestamp": "2026-06-16T21:22:53.176Z",
+      "last_event_timestamp": "2026-06-16T21:22:57.719Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_003",
+      "org_id": "00000000-0000-4000-8000-0000000f4243",
+      "project_id": "00000000-0000-4000-8000-0000001e8483",
+      "events": 2,
+      "users": 2,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:23:04.270Z",
+      "last_event_timestamp": "2026-06-16T21:23:06.269Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_061",
+      "org_id": "00000000-0000-4000-8000-0000000f427d",
+      "project_id": "00000000-0000-4000-8000-0000001e84bd",
+      "events": 2,
+      "users": 2,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:53.638Z",
+      "last_event_timestamp": "2026-06-16T21:22:58.120Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_011",
+      "org_id": "00000000-0000-4000-8000-0000000f424b",
+      "project_id": "00000000-0000-4000-8000-0000001e848b",
+      "events": 2,
+      "users": 2,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:23:06.670Z",
+      "last_event_timestamp": "2026-06-16T21:23:10.855Z"
+    },
+    {
+      "tenant_class": "quiet",
+      "tenant_id": "tenant_038",
+      "org_id": "00000000-0000-4000-8000-0000000f4266",
+      "project_id": "00000000-0000-4000-8000-0000001e84a6",
+      "events": 2,
+      "users": 2,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:52.186Z",
+      "last_event_timestamp": "2026-06-16T21:23:05.868Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_002",
+      "org_id": "00000000-0000-4000-8000-0000000f4242",
+      "project_id": "00000000-0000-4000-8000-0000001e8482",
+      "events": 2,
+      "users": 2,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:52.469Z",
+      "last_event_timestamp": "2026-06-16T21:23:10.916Z"
+    },
+    {
+      "tenant_class": "medium",
+      "tenant_id": "tenant_008",
+      "org_id": "00000000-0000-4000-8000-0000000f4248",
+      "project_id": "00000000-0000-4000-8000-0000001e8488",
+      "events": 2,
+      "users": 2,
+      "event_names": 1,
+      "first_event_timestamp": "2026-06-16T21:22:54.015Z",
+      "last_event_timestamp": "2026-06-16T21:23:00.521Z"
+    }
+  ],
+  "aggregate_pressure": [
+    {
+      "tenant_class": "hot",
+      "event_count_aggregate_keys": 2,
+      "events": 322,
+      "avg_events_per_event_count_key": 161,
+      "max_events_per_event_count_key": 257,
+      "p95_events_per_event_count_key": 247.39999999999998
+    },
+    {
+      "tenant_class": "quiet",
+      "event_count_aggregate_keys": 62,
+      "events": 75,
+      "avg_events_per_event_count_key": 1.21,
+      "max_events_per_event_count_key": 3,
+      "p95_events_per_event_count_key": 2
+    },
+    {
+      "tenant_class": "medium",
+      "event_count_aggregate_keys": 10,
+      "events": 28,
+      "avg_events_per_event_count_key": 2.8,
+      "max_events_per_event_count_key": 5,
+      "p95_events_per_event_count_key": 4.55
+    }
+  ],
+  "active_user_pressure": [
+    {
+      "tenant_class": "hot",
+      "active_user_keys": 322,
+      "events_with_user": 322,
+      "avg_events_per_user_day_key": 1,
+      "max_events_per_user_day_key": 1
+    },
+    {
+      "tenant_class": "quiet",
+      "active_user_keys": 75,
+      "events_with_user": 75,
+      "avg_events_per_user_day_key": 1,
+      "max_events_per_user_day_key": 1
+    },
+    {
+      "tenant_class": "medium",
+      "active_user_keys": 28,
+      "events_with_user": 28,
+      "avg_events_per_user_day_key": 1,
+      "max_events_per_user_day_key": 1
+    }
+  ],
+  "burst_seconds": [
+    {
+      "second": "2026-06-16T21:22:54.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:22:55.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:22:56.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:22:57.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:22:58.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:22:59.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:23:00.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:23:01.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:23:02.000Z",
+      "events": 20
+    },
+    {
+      "second": "2026-06-16T21:23:03.000Z",
+      "events": 20
+    }
+  ],
+  "partitions": [
+    {
+      "partition": "events_2026_06",
+      "events": 425
+    }
+  ],
+  "reconciliation": {
+    "status": "complete",
+    "k6_summary_path": "docs/benchmarks/evidence/hot-tenant-2026-06-16-clean-publish-benchmark.json",
+    "k6_request_count": 425,
+    "k6_http_req_failed_rate": 0,
+    "persisted_events": 425,
+    "kafka_lag_after": {
+      "captured_at": "2026-06-16T21:23:17.200Z",
+      "partitions": [
+        {
+          "topic": "events-raw",
+          "partition": 0,
+          "current_offset": 2815,
+          "log_end_offset": 2815,
+          "lag": 0
+        },
+        {
+          "topic": "events-raw",
+          "partition": 1,
+          "current_offset": 2821,
+          "log_end_offset": 2821,
+          "lag": 0
+        },
+        {
+          "topic": "events-raw",
+          "partition": 2,
+          "current_offset": 2800,
+          "log_end_offset": 2800,
+          "lag": 0
+        }
+      ],
+      "total_lag": 0
+    },
+    "notes": []
+  },
+  "postgres_snapshot": {
+    "locks": {
+      "locks_total": 2,
+      "waiting_locks": 0,
+      "waiting_pids": 0
+    },
+    "activity": {
+      "connections": 2,
+      "active_connections": 1,
+      "waiting_connections": 1,
+      "lock_wait_connections": 0
+    },
+    "database": {
+      "xact_commit": "9127",
+      "xact_rollback": "2",
+      "deadlocks": "0",
+      "conflicts": "0",
+      "temp_files": "0",
+      "temp_bytes": "0",
+      "blk_read_time": 0,
+      "blk_write_time": 0
+    },
+    "table_stats": [
+      {
+        "relname": "daily_active_users",
+        "n_tup_ins": "8441",
+        "n_tup_upd": "0",
+        "n_tup_del": "5",
+        "n_dead_tup": "0",
+        "seq_scan": "3",
+        "idx_scan": "8456"
+      },
+      {
+        "relname": "daily_aggregates",
+        "n_tup_ins": "623",
+        "n_tup_upd": "24704",
+        "n_tup_del": "19",
+        "n_dead_tup": "0",
+        "seq_scan": "32",
+        "idx_scan": "25327"
+      },
+      {
+        "relname": "event_dedup_keys",
+        "n_tup_ins": "8440",
+        "n_tup_upd": "0",
+        "n_tup_del": "4",
+        "n_dead_tup": "4",
+        "seq_scan": "2",
+        "idx_scan": "8454"
+      },
+      {
+        "relname": "events",
+        "n_tup_ins": "0",
+        "n_tup_upd": "0",
+        "n_tup_del": "0",
+        "n_dead_tup": "0",
+        "seq_scan": "0",
+        "idx_scan": "0"
+      }
+    ],
+    "note": "PostgreSQL lock/activity/stat snapshots are captured after the run, not sampled continuously during load."
+  },
+  "representative_query_plans": [
+    {
+      "label": "hot-raw-event-count",
+      "planning_ms": 0.526,
+      "execution_ms": 0.11,
+      "plan_summary": {
+        "node_types": {
+          "Aggregate": 1,
+          "Index Only Scan": 1
+        },
+        "relations": [
+          "events_2026_06"
+        ],
+        "actual_rows_sum": 323,
+        "plan_rows_sum": 2,
+        "shared_hit_blocks": 12,
+        "shared_read_blocks": 0
+      }
+    },
+    {
+      "label": "hot-aggregate-total-events",
+      "planning_ms": 0.575,
+      "execution_ms": 0.04,
+      "plan_summary": {
+        "node_types": {
+          "Aggregate": 1,
+          "Index Scan": 1
+        },
+        "relations": [
+          "daily_aggregates"
+        ],
+        "actual_rows_sum": 2,
+        "plan_rows_sum": 2,
+        "shared_hit_blocks": 6,
+        "shared_read_blocks": 0
+      }
+    },
+    {
+      "label": "quiet-raw-event-count",
+      "planning_ms": 0.106,
+      "execution_ms": 0.061,
+      "plan_summary": {
+        "node_types": {
+          "Aggregate": 1,
+          "Index Scan": 1
+        },
+        "relations": [
+          "events_2026_06"
+        ],
+        "actual_rows_sum": 4,
+        "plan_rows_sum": 2,
+        "shared_hit_blocks": 24,
+        "shared_read_blocks": 0
+      }
+    },
+    {
+      "label": "quiet-aggregate-total-events",
+      "planning_ms": 0.053,
+      "execution_ms": 0.033,
+      "plan_summary": {
+        "node_types": {
+          "Aggregate": 1,
+          "Index Scan": 1
+        },
+        "relations": [
+          "daily_aggregates"
+        ],
+        "actual_rows_sum": 2,
+        "plan_rows_sum": 2,
+        "shared_hit_blocks": 6,
+        "shared_read_blocks": 0
+      }
+    }
+  ],
+  "safe_claim_note": "Local hot-tenant PostgreSQL evidence for one run_id. Aggregate pressure is derived from raw events per aggregate key, not from a Postgres ON CONFLICT counter.",
+  "unsafe_claim_note": "Do not claim production lock behavior or long-duration contention from this after-run snapshot."
+}

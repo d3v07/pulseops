@@ -2,12 +2,15 @@
 
 Status: TBD / not run
 
+Publishability: not publishable until this report has a run ID, run metadata, `Dirty tree | no`, exact commands, raw evidence files, and query plans for every cited claim.
+
 ## Environment
 
 | Field | Value |
 | --- | --- |
 | Git commit | TBD |
 | Dirty tree | TBD |
+| Dirty tree details | TBD |
 | Machine/container limits | TBD |
 | Node.js version | TBD |
 | PostgreSQL version | TBD |
@@ -15,6 +18,37 @@ Status: TBD / not run
 | Kafka version | TBD |
 | k6 version | TBD |
 | Dataset | TBD |
+
+## Run Provenance
+
+| Field | Value |
+| --- | --- |
+| Metadata file | TBD |
+| Run started | TBD |
+| Run completed | TBD |
+| Run status | TBD |
+| Branch at run start | TBD |
+| Suites requested | TBD |
+| Suites completed | TBD |
+
+### Recorded Environment Overrides
+
+| Name | Value |
+| --- | --- |
+| TBD | TBD |
+
+### Validation Gates
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| `git status --short` before benchmark | TBD | Must be empty for final article evidence |
+| Docker reset | TBD | Command output or report note |
+| Migrate and seed | TBD | Command output or report note |
+| `pnpm health` | TBD | Command output or report note |
+| `pnpm test` | TBD | Command output or report note |
+| `pnpm test:integration` | TBD | Command output or report note |
+| `pnpm typecheck` | TBD | Command output or report note |
+| `pnpm lint` | TBD | Command output or report note |
 
 ## Workload
 
@@ -62,6 +96,7 @@ Status: TBD / not run
 | File | Description |
 | --- | --- |
 | TBD | Raw k6 summary JSON |
+| TBD | Pre-run benchmark metadata JSON |
 | TBD | Generator metadata |
 | TBD | PostgreSQL query plan |
 | TBD | Kafka lag snapshot |
@@ -72,8 +107,10 @@ Status: TBD / not run
 
 ## Claims Allowed From This Run
 
-- TBD
+- Only claims tied to this run ID, this commit, this machine/container setup, and the exact evidence files listed above.
+- Request-acceptance latency is not database visibility latency.
+- Cache timing is cold-vs-warm local timing unless a separate cache-hit-ratio workload is measured.
 
 ## Claims Not Supported By This Run
 
-- TBD
+- Production scale, production readiness, Supabase-scale comparisons, horizontal scalability, global exactly-once processing, fixed throughput capacity, stable Kafka lag SLOs, and realistic production cache-hit ratio.

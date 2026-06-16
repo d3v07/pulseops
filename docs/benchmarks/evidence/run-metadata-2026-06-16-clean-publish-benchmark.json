@@ -1,0 +1,96 @@
+{
+  "run_id": "2026-06-16-clean-publish-benchmark",
+  "started_at": "2026-06-16T21:22:27.830Z",
+  "completed_at": "2026-06-16T21:24:13.432Z",
+  "status": "completed",
+  "suites_requested": [
+    "ingest",
+    "hot",
+    "hotDb",
+    "dashboard",
+    "cache",
+    "worker",
+    "backpressure"
+  ],
+  "suites_completed": [
+    "ingest",
+    "hot",
+    "hotDb",
+    "dashboard",
+    "cache",
+    "worker",
+    "backpressure"
+  ],
+  "git": {
+    "commit": "63f9556cefad9548774c0eca17b01e558eda3d87",
+    "branch": "feat/publish-safe-evidence",
+    "dirty_tree": false,
+    "dirty_status": ""
+  },
+  "environment": {
+    "os": "Darwin 25.5.0 arm64",
+    "node": "v25.3.0",
+    "docker_resources": {
+      "cpus": "12",
+      "memory_bytes": "8217165824"
+    },
+    "overrides": {
+      "API_URL": "http://localhost:3001",
+      "GRAPHQL_URL": "http://localhost:3002/graphql",
+      "RATE": "20",
+      "DURATION": "20s",
+      "BATCH_SIZE": "20",
+      "START_RATE": "5",
+      "PEAK_RATE": "20",
+      "RAMP_DURATION": "5s",
+      "HOLD_DURATION": "15s",
+      "RAMP_DOWN_DURATION": "5s",
+      "VUS": "10",
+      "SLEEP_SECONDS": "0",
+      "BURST_RATE": "20",
+      "BURST_RAMP": "5s",
+      "BURST_HOLD": "15s",
+      "RECOVERY_RATE": "5",
+      "RECOVERY": "10s",
+      "PREALLOCATED_VUS": "30",
+      "MAX_VUS": "100",
+      "EVENTS": "200",
+      "TIMEOUT_MS": "120000",
+      "POLL_MS": "500",
+      "WARM_ITERATIONS": "10",
+      "TENANT_KEYS_FILE": "tmp/clean-publish-benchmark-tenants.json",
+      "ORG_ID": "00000000-0000-4000-8000-0000000f4241",
+      "PROJECT_ID": "00000000-0000-4000-8000-0000001e8481"
+    }
+  },
+  "commands": [
+    {
+      "suite": "ingest",
+      "command": "node scripts/run-k6.js tests/load/ingest-throughput.js"
+    },
+    {
+      "suite": "hot",
+      "command": "node scripts/run-k6.js tests/load/hot-tenant.js"
+    },
+    {
+      "suite": "hotDb",
+      "command": "pnpm exec tsx scripts/measure-hot-tenant-db.ts"
+    },
+    {
+      "suite": "dashboard",
+      "command": "node scripts/run-k6.js tests/load/dashboard-query.js"
+    },
+    {
+      "suite": "cache",
+      "command": "pnpm exec tsx scripts/measure-dashboard-cache.ts"
+    },
+    {
+      "suite": "worker",
+      "command": "pnpm exec tsx scripts/measure-worker-catchup.ts"
+    },
+    {
+      "suite": "backpressure",
+      "command": "node scripts/run-k6.js tests/load/backpressure.js"
+    }
+  ]
+}

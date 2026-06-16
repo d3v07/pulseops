@@ -42,3 +42,5 @@ Each plan file should include:
 - Short observation about whether partition pruning and expected indexes were used.
 
 Redis cache hits bypass PostgreSQL, so cached GraphQL paths should be documented as a cache evidence note that links to the dashboard cache JSON measurement, not as a PostgreSQL EXPLAIN plan.
+
+`mv_dashboard_metrics` plans are schema evidence only unless a source file in `services/graphql-api/src/` actually queries that materialized view for the same commit. The current GraphQL resolvers use `daily_aggregates`, raw `events`, and Redis-cached resolver responses.

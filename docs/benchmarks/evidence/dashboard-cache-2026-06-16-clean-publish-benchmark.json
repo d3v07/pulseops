@@ -1,0 +1,117 @@
+{
+  "run_id": "2026-06-16-clean-publish-benchmark",
+  "captured_at": "2026-06-16T21:23:38.391Z",
+  "graphql_url": "http://localhost:3002/graphql",
+  "org_id": "00000000-0000-4000-8000-0000000f4241",
+  "project_id": "00000000-0000-4000-8000-0000001e8481",
+  "date_range": {
+    "start": "2026-06-01",
+    "end": "2026-06-30"
+  },
+  "cache_namespace": {
+    "version": "402",
+    "deleted_keys_before_cold_run": [
+      "dau:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{\"segment\":\"pro\"}",
+      "total:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{\"segment\":\"pro\"}",
+      "events:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{\"segment\":\"pro\"}",
+      "events-series:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}",
+      "dau:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "events-series:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{\"segment\":\"pro\"}",
+      "events:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}",
+      "total:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}"
+    ],
+    "keys_after_cold_run": [
+      "dau:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "events:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}",
+      "total:00000000-0000-4000-8000-0000000f4241:00000000-0000-4000-8000-0000001e8481:v402:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}"
+    ]
+  },
+  "cold": {
+    "label": "cold-cache-miss",
+    "duration_ms": 30.97,
+    "status": 200,
+    "graphql_errors": 0,
+    "total_events": 402
+  },
+  "warm": [
+    {
+      "label": "warm-cache-hit-1",
+      "duration_ms": 2.329,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-2",
+      "duration_ms": 3.051,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-3",
+      "duration_ms": 1.734,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-4",
+      "duration_ms": 1.709,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-5",
+      "duration_ms": 1.239,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-6",
+      "duration_ms": 1.268,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-7",
+      "duration_ms": 1.861,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-8",
+      "duration_ms": 1.563,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-9",
+      "duration_ms": 1.35,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    },
+    {
+      "label": "warm-cache-hit-10",
+      "duration_ms": 1.25,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 402
+    }
+  ],
+  "summary": {
+    "warm_iterations": 10,
+    "warm_min_ms": 1.239,
+    "warm_median_ms": 1.563,
+    "warm_p95_ms": 3.051,
+    "warm_max_ms": 3.051,
+    "cold_to_warm_median_ratio": 19.81
+  },
+  "safe_claim_note": "This is a local cold-vs-warm GraphQL dashboard cache measurement. It is not a production cache-hit-ratio benchmark."
+}

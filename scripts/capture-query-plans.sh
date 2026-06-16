@@ -243,7 +243,7 @@ ORDER BY date ASC, metric_name ASC;" \
 
 capture_plan \
   "materialized-dashboard" \
-  "Materialized Dashboard Metrics Query" \
+  "Materialized Dashboard Metrics Query Schema Evidence" \
   "EXPLAIN (ANALYZE, BUFFERS)
 SELECT date, event_count, unique_users, unique_sessions, events_by_name
 FROM mv_dashboard_metrics
@@ -251,6 +251,6 @@ WHERE org_id = '$ORG_ID'
   AND project_id = '$PROJECT_ID'
   AND date >= CURRENT_DATE - INTERVAL '30 days'
 ORDER BY date DESC;" \
-  "This plan captures the materialized dashboard read path. It is not Redis cache evidence; Redis cache timing is captured through GraphQL/load-test summaries."
+  "This plan captures the materialized dashboard view as schema/query-plan evidence only. The current GraphQL resolvers do not read mv_dashboard_metrics; runtime dashboard paths are daily_aggregates, raw events, and Redis-cached resolver results."
 
 capture_cache_note
