@@ -1,8 +1,12 @@
 import { GraphQLClient } from 'graphql-request';
 
-export const graphqlClient = new GraphQLClient('http://localhost:3002/graphql', {
+const graphqlUrl = import.meta.env.VITE_GRAPHQL_URL || 'http://localhost:3002/graphql';
+const apiKey = import.meta.env.VITE_PULSEOPS_API_KEY;
+
+export const graphqlClient = new GraphQLClient(graphqlUrl, {
   headers: {
     'Content-Type': 'application/json',
+    ...(apiKey ? { 'X-API-Key': apiKey } : {}),
   },
 });
 

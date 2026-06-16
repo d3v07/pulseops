@@ -8,17 +8,21 @@ import { ApolloServer } from '@apollo/server';
 import fastifyApollo from '@as-integrations/fastify';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
+import { GraphQLError } from 'graphql';
 import Redis from 'ioredis';
 import { Pool } from 'pg';
 import { typeDefs } from './schema';
 import { resolvers } from './resolvers';
 import { logger } from './utils/logger';
+import { authenticateApiKey, type AuthenticatedTenant } from './auth';
+import {
+    metrics,
+    metricsHandler,
+    recordDbPoolGauges,
+    register as metricsRegister,
+} from './metrics';
 
 const PORT = parseInt(process.env.PORT || '3002', 10);
-
-// Debug environment loading
-console.log('[DEBUG] DATABASE_URL:', process.env.DATABASE_URL ? 'LOADED' : 'NOT LOADED');
-console.log('[DEBUG] REDIS_URL:', process.env.REDIS_URL ? 'LOADED' : 'NOT LOADED');
 
 // Initialize database
 const db = new Pool({
@@ -33,6 +37,8 @@ const redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
 interface Context {
     db: Pool;
     redis: Redis;
+    auth: AuthenticatedTenant;
+    requestId?: string;
 }
 
 // Initialize Apollo Server
@@ -66,7 +72,25 @@ const apollo = new ApolloServer<Context>({
     });
 
     await app.register(fastifyApollo(apollo), {
-        context: async () => ({ db, redis }),
+        context: async (request) => {
+            const header = request.headers['x-api-key'];
+            const apiKey = Array.isArray(header) ? header[0] : header;
+            const auth = await authenticateApiKey(db, redis, apiKey);
+
+            if (!auth) {
+                metrics.graphqlAuthFailures.inc();
+                logger.warn({
+                    request_id: request.id,
+                    trace_id: request.id,
+                }, 'GraphQL request rejected by API key auth');
+
+                throw new GraphQLError('Unauthorized', {
+                    extensions: { code: 'UNAUTHENTICATED' },
+                });
+            }
+
+            return { db, redis, auth, requestId: request.id };
+        },
     });
 
     // Health check
@@ -74,6 +98,13 @@ const apollo = new ApolloServer<Context>({
         status: 'healthy',
         timestamp: new Date().toISOString(),
     }));
+
+    app.get('/metrics', async (_request, reply) => {
+        recordDbPoolGauges(db);
+        return reply
+            .header('Content-Type', metricsRegister.contentType)
+            .send(await metricsHandler());
+    });
 
     // Graceful shutdown
     async function shutdown() {

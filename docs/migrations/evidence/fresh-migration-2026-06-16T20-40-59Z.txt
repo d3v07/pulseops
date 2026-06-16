@@ -1,0 +1,25 @@
+# Fresh Migration Verification
+
+run_id: 2026-06-16T20-40-59Z
+postgres_image: postgres:16-alpine
+container: pulseops-migration-proof-2026-06-16T20-40-59Z
+host_port_requested: auto
+
+host_port_actual: 58636
+## Migration Output
+
+> @pulseops/ingest-api@1.0.0 db:migrate /Users/dev/Documents/github_improver/repos/pulseops/services/ingest-api
+> node -r ts-node/register scripts/migrate.ts
+
+Applying scripts/init-db.sql
+Applying migrations/006_performance_optimizations.sql
+Applying migrations/007_article_evidence_schema.sql
+
+## Schema Checks
+schema_migrations: 006_performance_optimizations.sql, 007_article_evidence_schema.sql
+event_partitions: 7
+mv_dashboard_metrics_exists: t
+expected_indexes: idx_events_event_id_time, idx_events_org_project_time, idx_events_tenant_metric_time, idx_mv_dashboard_unique
+unwanted_duplicate_objects: none
+
+PASS: fresh migration produced the expected schema without known duplicate index/constraint drift.

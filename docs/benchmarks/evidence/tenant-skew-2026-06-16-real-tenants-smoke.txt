@@ -1,0 +1,31 @@
+Commands:
+
+pnpm benchmark:seed-tenants -- --tenants 100 --hot-tenants 1 --medium-tenants 10 --manifest tmp/benchmark-tenants.json
+RUN_ID=2026-06-16-real-tenants-smoke TENANT_KEYS_FILE=tmp/benchmark-tenants.json HOT_TENANT_RATIO=0.75 START_RATE=5 PEAK_RATE=20 RAMP_DURATION=5s HOLD_DURATION=10s RAMP_DOWN_DURATION=5s PREALLOCATED_VUS=10 MAX_VUS=50 API_URL=http://localhost:3001 pnpm benchmark:hot-tenant
+
+k6 summary:
+
+docs/benchmarks/evidence/hot-tenant-2026-06-16-real-tenants-smoke.json
+
+Authenticated benchmark API keys used in the last 10 minutes:
+
+hot:1
+medium:10
+quiet:89
+distinct_used_projects:100
+
+Persisted event distribution for run_id = 2026-06-16-real-tenants-smoke:
+
+hot:247
+medium:24
+quiet:54
+distinct_orgs:54
+events_total:325
+
+Kafka consumer lag after catch-up:
+
+GROUP                TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                          HOST            CLIENT-ID
+pulseops-aggregators events-raw      0          203377          203377          0               pulseops-worker-b6cce9c6-fd6f-47e2-afcd-fde86002447c /172.23.0.7     pulseops-worker
+pulseops-aggregators events-raw      1          204226          204226          0               pulseops-worker-b6cce9c6-fd6f-47e2-afcd-fde86002447c /172.23.0.7     pulseops-worker
+pulseops-aggregators events-raw      2          203345          203345          0               pulseops-worker-b6cce9c6-fd6f-47e2-afcd-fde86002447c /172.23.0.7     pulseops-worker
+TOTAL_LAG 0

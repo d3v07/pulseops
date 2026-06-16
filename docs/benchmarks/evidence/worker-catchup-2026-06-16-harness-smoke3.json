@@ -1,0 +1,91 @@
+{
+  "run_id": "2026-06-16-harness-smoke3",
+  "captured_at": "2026-06-16T19:17:44.567Z",
+  "requested_events": 10,
+  "accepted_events": 10,
+  "persisted_events": 10,
+  "batch_size": 10,
+  "batch_statuses": {
+    "202": 1
+  },
+  "acceptance_duration_ms": 53.877,
+  "catchup_duration_ms": 1896.242,
+  "accepted_events_per_second": 185.61,
+  "persisted_events_per_second_until_caught_up": 5.27,
+  "kafka_lag_before": {
+    "captured_at": "2026-06-16T19:17:41.558Z",
+    "partitions": [
+      {
+        "topic": "events-raw",
+        "partition": 0,
+        "current_offset": 203747,
+        "log_end_offset": 203747,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 1,
+        "current_offset": 204608,
+        "log_end_offset": 204608,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 2,
+        "current_offset": 203742,
+        "log_end_offset": 203742,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0
+  },
+  "kafka_lag_after": {
+    "captured_at": "2026-06-16T19:17:44.566Z",
+    "partitions": [
+      {
+        "topic": "events-raw",
+        "partition": 0,
+        "current_offset": 203752,
+        "log_end_offset": 203752,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 1,
+        "current_offset": 204610,
+        "log_end_offset": 204610,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 2,
+        "current_offset": 203745,
+        "log_end_offset": 203745,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0
+  },
+  "batches": [
+    {
+      "status": 202,
+      "accepted": 10,
+      "duration_ms": 53.429
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 1289.286,
+      "persisted_events": 7,
+      "kafka_lag": 0,
+      "active_db_connections": 1
+    },
+    {
+      "elapsed_ms": 1896.242,
+      "persisted_events": 10,
+      "kafka_lag": 0,
+      "active_db_connections": 1
+    }
+  ],
+  "safe_claim_note": "Local worker catch-up smoke measurement from HTTP acceptance through Kafka to persisted PostgreSQL rows."
+}

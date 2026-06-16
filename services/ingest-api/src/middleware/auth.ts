@@ -1,74 +1,69 @@
 import { FastifyRequest, FastifyReply } from 'fastify';
 import { Pool } from 'pg';
 import Redis from 'ioredis';
+import bcrypt from 'bcryptjs';
+import { createHash } from 'node:crypto';
 
-export function apiKeyAuth(_db: Pool, _redis: Redis) {
-    return async (req: FastifyRequest, _reply: FastifyReply): Promise<void> => {
-        // TEMPORARY: Skip API key validation for initial testing
-        req.orgId = '00000000-0000-0000-0000-000000000001';
-        req.projectId = '00000000-0000-0000-0000-000000000002';
-        req.log.warn('API KEY AUTH DISABLED FOR TESTING - DO NOT USE IN PRODUCTION');
-        return;
-
-        // Original auth logic commented out temporarily
-        /*
-        const apiKey = req.headers['x-api-key'] as string;
+export function apiKeyAuth(db: Pool, redis: Redis) {
+    return async (req: FastifyRequest, reply: FastifyReply): Promise<boolean> => {
+        const header = req.headers['x-api-key'];
+        const apiKey = Array.isArray(header) ? header[0] : header;
 
         if (!apiKey) {
-            return reply.code(401).send({ error: 'Missing API key' });
+            reply.code(401).send({ error: 'Missing API key' });
+            return false;
         }
 
         try {
             // Check cache first
-            const cacheKey = `apikey:${apiKey}`;
+            const fingerprint = createHash('sha256').update(apiKey).digest('hex');
+            const cacheKey = `apikey:${fingerprint}`;
             const cached = await redis.get(cacheKey);
 
             if (cached) {
                 const { org_id, project_id } = JSON.parse(cached);
                 req.orgId = org_id;
-                req.projectId = project_id;
-                return;
+                req.projectId = project_id || undefined;
+                return true;
             }
 
-            // Validate API key from database
             const result = await db.query(
-                `SELECT org_id, key_hash, active 
-         FROM api_keys 
-         WHERE active = true 
-         LIMIT 100`
+                `SELECT id, org_id, project_id, key_hash, active
+         FROM api_keys
+	         WHERE active = true
+	           AND key_fingerprint = $1
+	         LIMIT 1`,
+                [fingerprint]
             );
-
-            let authenticated = false;
-            let orgId = '';
 
             for (const row of result.rows) {
                 const isValid = await bcrypt.compare(apiKey, row.key_hash);
                 if (isValid && row.active) {
-                    authenticated = true;
-                    orgId = row.org_id;
+                    req.orgId = row.org_id;
+                    req.projectId = row.project_id || undefined;
 
                     // Update last_used_at
                     await db.query(
-                        'UPDATE api_keys SET last_used_at = NOW() WHERE key_hash = $1',
-                        [row.key_hash]
+                        'UPDATE api_keys SET last_used_at = NOW() WHERE id = $1',
+                        [row.id]
                     );
 
-                    break;
+                    // Cache for 5 minutes without storing the raw key
+                    await redis.setex(cacheKey, 300, JSON.stringify({
+                        org_id: row.org_id,
+                        project_id: row.project_id || null,
+                    }));
+
+                    return true;
                 }
             }
 
-            if (!authenticated) {
-                return reply.code(403).send({ error: 'Invalid API key' });
-            }
-
-            req.orgId = orgId;
-
-            // Cache for 5 minutes
-            await redis.setex(cacheKey, 300, JSON.stringify({ org_id: orgId }));
+            reply.code(403).send({ error: 'Invalid API key' });
+            return false;
         } catch (error) {
             req.log.error({ error }, 'API key validation failed');
-            return reply.code(500).send({ error: 'Internal server error' });
+            reply.code(500).send({ error: 'Internal server error' });
+            return false;
         }
-        */
     };
 }

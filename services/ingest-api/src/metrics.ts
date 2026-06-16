@@ -1,4 +1,6 @@
 import { Registry, Counter, Histogram, Gauge } from 'prom-client';
+import type { FastifyReply, FastifyRequest } from 'fastify';
+import type { Pool } from 'pg';
 
 // Create registry
 export const register = new Registry();
@@ -140,29 +142,29 @@ export const metrics = {
     }),
 };
 
-// Middleware to track HTTP metrics
-export function metricsMiddleware() {
-    return async (request: any, reply: any) => {
-        const start = Date.now();
+function routeLabel(request: FastifyRequest) {
+    return request.routeOptions?.url || request.url;
+}
 
-        reply.addHook('onSend', async () => {
-            const duration = (Date.now() - start) / 1000;
-            const route = request.routerPath || request.url;
-            const method = request.method;
-            const statusCode = reply.statusCode;
+export function observeHttpRequest(request: FastifyRequest, reply: FastifyReply) {
+    const startedAt = (request as any).metricsStartedAt;
+    const duration = typeof startedAt === 'bigint'
+        ? Number(process.hrtime.bigint() - startedAt) / 1_000_000_000
+        : 0;
 
-            metrics.httpRequestDuration.observe(
-                { method, route, status_code: statusCode },
-                duration
-            );
-
-            metrics.httpRequestsTotal.inc({
-                method,
-                route,
-                status_code: statusCode,
-            });
-        });
+    const labels = {
+        method: request.method,
+        route: routeLabel(request),
+        status_code: String(reply.statusCode),
     };
+
+    metrics.httpRequestDuration.observe(labels, duration);
+    metrics.httpRequestsTotal.inc(labels);
+}
+
+export function recordDbPoolGauges(db: Pool) {
+    metrics.dbConnectionsActive.set(db.totalCount - db.idleCount);
+    metrics.dbConnectionsIdle.set(db.idleCount);
 }
 
 // Metrics endpoint handler

@@ -1,0 +1,52 @@
+{
+  "run_id": "2026-06-16-post-docs-benchmark",
+  "captured_at": "2026-06-16T20:14:49.273Z",
+  "graphql_url": "http://localhost:3002/graphql",
+  "org_id": "00000000-0000-0000-0000-000000000001",
+  "project_id": "00000000-0000-0000-0000-000000000002",
+  "date_range": {
+    "start": "2026-06-01",
+    "end": "2026-06-30"
+  },
+  "cache_namespace": {
+    "version": "612100",
+    "deleted_keys_before_cold_run": [],
+    "keys_after_cold_run": [
+      "dau:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v612100:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "events:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v612100:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}",
+      "total:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v612100:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}"
+    ]
+  },
+  "cold": {
+    "label": "cold-cache-miss",
+    "duration_ms": 28.824,
+    "status": 200,
+    "graphql_errors": 0,
+    "total_events": 128014
+  },
+  "warm": [
+    {
+      "label": "warm-cache-hit-1",
+      "duration_ms": 2.286,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 128014
+    },
+    {
+      "label": "warm-cache-hit-2",
+      "duration_ms": 2.816,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 128014
+    }
+  ],
+  "summary": {
+    "warm_iterations": 2,
+    "warm_min_ms": 2.286,
+    "warm_median_ms": 2.286,
+    "warm_p95_ms": 2.816,
+    "warm_max_ms": 2.816,
+    "cold_to_warm_median_ratio": 12.61
+  },
+  "safe_claim_note": "This is a local cold-vs-warm GraphQL dashboard cache measurement. It is not a production cache-hit-ratio benchmark."
+}

@@ -1,5 +1,5 @@
 // Test bcrypt hash verification
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 const apiKey = 'demo_key_change_this';
 const hash = '$2b$10$NQbr7kAR4n9lQ1/JwS0jn.sEhYgR4Pi5VejnFudNV/LNpk9DIHSOy';

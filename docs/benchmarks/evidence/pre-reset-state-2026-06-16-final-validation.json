@@ -1,0 +1,217 @@
+{
+  "captured_at_utc": "2026-06-16T20:43:59.846Z",
+  "purpose": "Pre-reset snapshot before docker compose down -v. Repo files remain on disk; Docker volumes will be removed after this snapshot.",
+  "git": {
+    "commit": "112ba0414fa55bb431e814441e85ebd925107347",
+    "status_short": "M .env.example\n M README.md\n M docker-compose.yml\n M migrations/006_performance_optimizations.sql\n M package.json\n M pnpm-lock.yaml\n M scripts/generate-api-key-hash.js\n M scripts/health-check.sh\n M scripts/init-db.sql\n M scripts/seed-demo-data.sql\n M scripts/test-hash.js\n M services/graphql-api/package.json\n M services/graphql-api/src/index.ts\n M services/graphql-api/src/resolvers.ts\n M services/graphql-api/tsconfig.json\n M services/ingest-api/package.json\n M services/ingest-api/src/index.ts\n M services/ingest-api/src/metrics.ts\n M services/ingest-api/src/middleware/auth.ts\n M services/ingest-api/tests/integration/ingest.test.ts\n M services/ingest-api/tsconfig.json\n M services/worker/Dockerfile\n M services/worker/package.json\n M services/worker/src/aggregators/daily.ts\n M services/worker/src/index.ts\n M services/worker/tests/integration/aggregates.test.ts\n M services/worker/tsconfig.json\n M web/src/lib/graphql.ts\n?? docs/\n?? migrations/007_article_evidence_schema.sql\n?? scripts/bench/\n?? scripts/benchmark-report.js\n?? scripts/capture-query-plans.sh\n?? scripts/generate-skewed-events.ts\n?? scripts/measure-dashboard-cache.ts\n?? scripts/measure-hot-tenant-db.ts\n?? scripts/measure-worker-catchup.ts\n?? scripts/prove-worker-retry-offsets.ts\n?? scripts/run-benchmark.js\n?? scripts/run-k6.js\n?? scripts/seed-benchmark-tenants.ts\n?? scripts/verify-fresh-migration.sh\n?? services/graphql-api/src/auth.ts\n?? services/graphql-api/src/metrics.ts\n?? services/graphql-api/tests/\n?? services/ingest-api/scripts/\n?? services/ingest-api/src/events.ts\n?? services/ingest-api/tests/unit/auth.test.ts\n?? services/ingest-api/tests/unit/events.test.ts\n?? services/worker/src/metrics.ts\n?? services/worker/src/processing.ts\n?? services/worker/tests/unit/\n?? tests/integration/\n?? tests/load/\n?? web/src/vite-env.d.ts"
+  },
+  "services": {
+    "compose_ps": "NAME                   IMAGE                  COMMAND                  SERVICE       CREATED             STATUS                       PORTS\npulseops-graphql-api   pulseops-graphql-api   \"docker-entrypoint.s…\"   graphql-api   About an hour ago   Up About an hour (healthy)   0.0.0.0:3002->3002/tcp, [::]:3002->3002/tcp\npulseops-ingest-api    pulseops-ingest-api    \"docker-entrypoint.s…\"   ingest-api    About an hour ago   Up About an hour (healthy)   0.0.0.0:3001->3001/tcp, [::]:3001->3001/tcp\npulseops-kafka         apache/kafka:latest    \"/__cacert_entrypoin…\"   kafka         2 hours ago         Up 2 hours (healthy)         0.0.0.0:9092->9092/tcp, [::]:9092->9092/tcp\npulseops-postgres      postgres:16-alpine     \"docker-entrypoint.s…\"   postgres      2 hours ago         Up 2 hours (healthy)         0.0.0.0:5432->5432/tcp, [::]:5432->5432/tcp\npulseops-redis         redis:7-alpine         \"docker-entrypoint.s…\"   redis         2 hours ago         Up 2 hours (healthy)         0.0.0.0:6379->6379/tcp, [::]:6379->6379/tcp\npulseops-worker        pulseops-worker        \"docker-entrypoint.s…\"   worker        About an hour ago   Up 47 minutes (healthy)      0.0.0.0:3003->3003/tcp, [::]:3003->3003/tcp",
+    "health": "> pulseops@1.0.0 health /Users/dev/Documents/github_improver/repos/pulseops\n> ./scripts/health-check.sh\n\nStarting PulseOps health check...\nPostgreSQL: ✓ Connected\nRedis: ✓ Connected\nKafka: ✓ Running\nIngest API: ✓ Healthy (http://localhost:3001)\nGraphQL API: ✓ Healthy (http://localhost:3002)\nWorker: ✓ Running\n\nHealth check complete!",
+    "docker_stats": "CONTAINER ID   NAME                   CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O         PIDS\n877172b9f832   pulseops-worker        42.82%    161.9MiB / 7.653GiB   2.07%     1.26GB / 2.44GB   1.37MB / 0B       23\n7c17621fe4dc   pulseops-postgres      50.58%    1.245GiB / 7.653GiB   16.27%    3.9GB / 1.19GB    2.55GB / 64.5GB   7\n6cad8cc35f62   pulseops-kafka         9.46%     1.035GiB / 7.653GiB   13.52%    8.33GB / 1.13GB   411MB / 8.32GB    123\n19815e532e02   pulseops-ingest-api    0.79%     107.4MiB / 7.653GiB   1.37%     4.12GB / 7.86GB   13.6MB / 0B       23\ne034973aa1bb   pulseops-graphql-api   0.17%     132MiB / 7.653GiB     1.68%     145MB / 124MB     8.43MB / 0B       24\nb84b6535139b   pulseops-redis         2.34%     8.219MiB / 7.653GiB   0.10%     413MB / 199MB     12.3MB / 2.3MB    6"
+  },
+  "kafka": {
+    "lag": {
+      "raw": "GROUP                TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                          HOST            CLIENT-ID\npulseops-aggregators events-raw      0          457707          3947241         3489534         pulseops-worker-fd3c0057-b4a2-4014-b29f-7f6a8d0085c5 /172.23.0.7     pulseops-worker\npulseops-aggregators events-raw      1          458730          3939757         3481027         pulseops-worker-fd3c0057-b4a2-4014-b29f-7f6a8d0085c5 /172.23.0.7     pulseops-worker\npulseops-aggregators events-raw      2          458536          3961071         3502535         pulseops-worker-fd3c0057-b4a2-4014-b29f-7f6a8d0085c5 /172.23.0.7     pulseops-worker",
+      "partitions": [
+        {
+          "group": "pulseops-aggregators",
+          "topic": "events-raw",
+          "partition": 0,
+          "current_offset": 457707,
+          "log_end_offset": 3947241,
+          "lag": 3489534
+        },
+        {
+          "group": "pulseops-aggregators",
+          "topic": "events-raw",
+          "partition": 1,
+          "current_offset": 458730,
+          "log_end_offset": 3939757,
+          "lag": 3481027
+        },
+        {
+          "group": "pulseops-aggregators",
+          "topic": "events-raw",
+          "partition": 2,
+          "current_offset": 458536,
+          "log_end_offset": 3961071,
+          "lag": 3502535
+        }
+      ],
+      "total_lag": 10473096
+    }
+  },
+  "postgres": {
+    "now": "2026-06-16 20:44:05.061099+00",
+    "total_events": "1375306",
+    "daily_aggregates": "1214",
+    "daily_metrics": "1214",
+    "event_partitions": "7",
+    "run_id_counts": "2026-06-16-ingest-100rps|600000\n2026-06-16-ingest-500rps|150998\n2026-06-16T18-43-48-051Z|106050\n2026-06-16T18-43-48-047Z|94400\n2026-06-16T18-43-48-050Z|82650\n2026-06-16T18-43-48-052Z|82600\n2026-06-16T18-43-48-048Z|70850\n2026-06-16T18-43-48-053Z|70800\n2026-06-16T18-43-48-056Z|35300\n2026-06-16T18-43-48-054Z|23550\n2026-06-16T18-43-48-055Z|11750\n2026-06-16T18-43-48-057Z|11750\n2026-06-16-final-benchmark-smoke|7449\n2026-06-16-final-test-load|4010\n2026-06-16T18-41-11-690Z|3900\n2026-06-16T18-41-11-687Z|2700\n2026-06-16T18-41-11-692Z|2400\n2026-06-16T18-41-11-688Z|1500\n2026-06-16T18-41-11-693Z|1450\n2026-06-16-worker-catchup-smoke|1000\n2026-06-16T18-41-11-691Z|900\n2026-06-16T18-41-11-695Z|750\n2026-06-16T18-41-11-689Z|600\n2026-06-16T18-45-41-209Z|600\n2026-06-16T18-45-41-171Z|600\n2026-06-16T18-45-41-119Z|600\n2026-06-16T18-45-41-191Z|600\n2026-06-16T18-45-41-229Z|600\n2026-06-16T18-45-41-261Z|550\n2026-06-16T18-45-41-287Z|550\n2026-06-16T18-45-41-310Z|550\n2026-06-16T18-45-41-438Z|550\n2026-06-16T18-45-41-458Z|550\n2026-06-16-smoke2|350\n2026-06-16-post-docs-benchmark|345\n2026-06-16-real-tenants-smoke|325\n2026-06-16-hot-db-smoke|324\n2026-06-16T18-41-11-694Z|300\n2026-06-16T18-41-11-683Z|300\n2026-06-16-post-docs-test-load|130\n2026-06-16-harness-smoke3|63\n2026-06-16-harness-smoke|53\n2026-06-16-harness-smoke2|52\n2026-06-16T19-16-43-023Z|10\n2026-06-16-worker-metrics-smoke|5"
+  },
+  "validation_results": {
+    "passed_commands": [
+      "pnpm test",
+      "pnpm test:integration",
+      "pnpm test:load (RUN_ID=2026-06-16-final-validation-test-load)",
+      "pnpm db:verify:fresh",
+      "pnpm typecheck",
+      "pnpm lint (warnings only)",
+      "pnpm health",
+      "pnpm benchmark:dashboard (RUN_ID=2026-06-16-final-validation-benchmark)",
+      "pnpm benchmark:cache (RUN_ID=2026-06-16-final-validation-benchmark)"
+    ],
+    "partial_or_failed_commands": [
+      {
+        "command": "RUN_ID=2026-06-16-final-validation-benchmark pnpm benchmark",
+        "result": "partial/fail",
+        "reason": "benchmark:hot-db timed out waiting for Kafka lag to reach zero"
+      }
+    ]
+  },
+  "k6_summaries": {
+    "final_validation_benchmark": {
+      "ingest": {
+        "file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-final-validation-benchmark.json",
+        "requests": 1501,
+        "request_rate": 100.0285712921015,
+        "failed_rate": 0,
+        "checks_rate": 1,
+        "dropped_iterations": 0,
+        "p50_ms": 2.757584,
+        "p95_ms": 4.502375,
+        "p99_ms": 6.747833
+      },
+      "hot_tenant": {
+        "file": "docs/benchmarks/evidence/hot-tenant-2026-06-16-final-validation-benchmark.json",
+        "requests": 175,
+        "request_rate": 8.748286668614424,
+        "failed_rate": 0,
+        "checks_rate": 1,
+        "dropped_iterations": 0,
+        "p50_ms": 1.818792,
+        "p95_ms": 3.6478167999999993,
+        "p99_ms": 7.89493624
+      },
+      "dashboard": {
+        "file": "docs/benchmarks/evidence/dashboard-query-2026-06-16-final-validation-benchmark.json",
+        "requests": 27464,
+        "request_rate": 1830.6128430612644,
+        "failed_rate": 0,
+        "checks_rate": 0.9993628022138071,
+        "dropped_iterations": 0,
+        "p50_ms": 4.5048335,
+        "p95_ms": 6.668620549999999,
+        "p99_ms": 12.172302079999996
+      }
+    },
+    "final_validation_test_load": {
+      "ingest": {
+        "file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-final-validation-test-load.json",
+        "requests": 12001,
+        "request_rate": 100.0027410967156,
+        "failed_rate": 0,
+        "checks_rate": 1,
+        "dropped_iterations": 0,
+        "p50_ms": 3.34975,
+        "p95_ms": 11.636583,
+        "p99_ms": 67.326625
+      }
+    },
+    "ingest_scale": {
+      "ingest_100rps": {
+        "file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-ingest-100rps.json",
+        "requests": 12000,
+        "request_rate": 99.99836898493587,
+        "failed_rate": 0,
+        "checks_rate": 1,
+        "dropped_iterations": 0,
+        "p50_ms": 3.1737705,
+        "p95_ms": 10.950743749999999,
+        "p99_ms": 86.58365791999998
+      },
+      "ingest_500rps": {
+        "file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-ingest-500rps.json",
+        "requests": 58882,
+        "request_rate": 490.36287472599633,
+        "failed_rate": 0,
+        "checks_rate": 1,
+        "dropped_iterations": 1119,
+        "p50_ms": 7.7443124999999995,
+        "p95_ms": 716.9442645999999,
+        "p99_ms": 1491.4699039999998
+      },
+      "ingest_1000rps": {
+        "file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-ingest-1000rps.json",
+        "requests": 141102,
+        "request_rate": 469.3658658253587,
+        "failed_rate": 0.007391815849527293,
+        "checks_rate": 0.9926081841504727,
+        "dropped_iterations": 158898,
+        "p50_ms": 2684.787085,
+        "p95_ms": 4511.5618967,
+        "p99_ms": 15000.34296126
+      }
+    }
+  },
+  "benchmark_reports": [
+    "backpressure-2026-06-16-final-benchmark-smoke.json",
+    "backpressure-2026-06-16-harness-smoke.json",
+    "backpressure-2026-06-16-harness-smoke2.json",
+    "backpressure-2026-06-16-harness-smoke3.json",
+    "backpressure-2026-06-16-post-docs-benchmark.json",
+    "backpressure-2026-06-16-smoke2.json",
+    "dashboard-cache-2026-06-16-cache-smoke.json",
+    "dashboard-cache-2026-06-16-final-benchmark-smoke.json",
+    "dashboard-cache-2026-06-16-final-validation-benchmark.json",
+    "dashboard-cache-2026-06-16-harness-smoke2.json",
+    "dashboard-cache-2026-06-16-harness-smoke3.json",
+    "dashboard-cache-2026-06-16-post-docs-benchmark.json",
+    "dashboard-cache-2026-06-16T19-16-42-486Z.json",
+    "dashboard-query-2026-06-16-final-benchmark-smoke.json",
+    "dashboard-query-2026-06-16-final-validation-benchmark.json",
+    "dashboard-query-2026-06-16-harness-smoke.json",
+    "dashboard-query-2026-06-16-harness-smoke2.json",
+    "dashboard-query-2026-06-16-harness-smoke3.json",
+    "dashboard-query-2026-06-16-post-docs-benchmark.json",
+    "dashboard-query-2026-06-16-smoke2.json",
+    "hot-tenant-2026-06-16-final-benchmark-smoke.json",
+    "hot-tenant-2026-06-16-final-validation-benchmark.json",
+    "hot-tenant-2026-06-16-harness-smoke.json",
+    "hot-tenant-2026-06-16-harness-smoke2.json",
+    "hot-tenant-2026-06-16-harness-smoke3.json",
+    "hot-tenant-2026-06-16-hot-db-smoke.json",
+    "hot-tenant-2026-06-16-post-docs-benchmark.json",
+    "hot-tenant-2026-06-16-real-tenants-smoke.json",
+    "hot-tenant-2026-06-16-smoke2.json",
+    "hot-tenant-db-2026-06-16-final-benchmark-smoke.json",
+    "hot-tenant-db-2026-06-16-hot-db-smoke.json",
+    "hot-tenant-db-2026-06-16-post-docs-benchmark.json",
+    "ingest-scale-snapshot-2026-06-16.json",
+    "ingest-throughput-2026-06-16-final-benchmark-smoke.json",
+    "ingest-throughput-2026-06-16-final-test-load.json",
+    "ingest-throughput-2026-06-16-final-validation-benchmark.json",
+    "ingest-throughput-2026-06-16-final-validation-test-load.json",
+    "ingest-throughput-2026-06-16-harness-smoke.json",
+    "ingest-throughput-2026-06-16-harness-smoke2.json",
+    "ingest-throughput-2026-06-16-harness-smoke3.json",
+    "ingest-throughput-2026-06-16-ingest-1000rps.json",
+    "ingest-throughput-2026-06-16-ingest-100rps.json",
+    "ingest-throughput-2026-06-16-ingest-500rps.json",
+    "ingest-throughput-2026-06-16-post-docs-benchmark.json",
+    "ingest-throughput-2026-06-16-post-docs-test-load.json",
+    "ingest-throughput-2026-06-16-smoke2.json",
+    "ingest-throughput-2026-06-16T18-43-11-706Z.json",
+    "ingest-throughput-2026-06-16T18-45-48-067Z.json",
+    "worker-catchup-2026-06-16-final-benchmark-smoke.json",
+    "worker-catchup-2026-06-16-harness-smoke2.json",
+    "worker-catchup-2026-06-16-harness-smoke3.json",
+    "worker-catchup-2026-06-16-post-docs-benchmark.json",
+    "worker-catchup-2026-06-16-worker-catchup-smoke.json",
+    "worker-catchup-2026-06-16-worker-metrics-smoke.json",
+    "worker-catchup-2026-06-16T19-16-43-023Z.json",
+    "worker-retry-offsets-2026-06-16-worker-retry-proof-2.json",
+    "worker-retry-offsets-2026-06-16-worker-retry-proof-3.json"
+  ]
+}

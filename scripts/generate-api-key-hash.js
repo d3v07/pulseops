@@ -1,4 +1,4 @@
-const bcrypt = require('bcrypt');
+const bcrypt = require('bcryptjs');
 
 // Generate proper API key hash for "demo_key_change_this"
 const apiKey = 'demo_key_change_this';
