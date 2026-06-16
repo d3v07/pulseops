@@ -314,20 +314,62 @@ function commandMetadataRows(metadata) {
     .join('\n');
 }
 
-function publishability(metadata, commands) {
+function completedSuites(metadata) {
+  return Array.isArray(metadata?.suites_completed) ? metadata.suites_completed : [];
+}
+
+function requestedSuites(metadata) {
+  return Array.isArray(metadata?.suites_requested) ? metadata.suites_requested : [];
+}
+
+function missingSuites(metadata) {
+  const requested = requestedSuites(metadata);
+  const completed = new Set(completedSuites(metadata));
+  return requested.filter((suite) => !completed.has(suite));
+}
+
+function publishability(metadata, commands, runScopedQueryPlans) {
   const issues = [];
   if (!metadata) {
     issues.push('run metadata missing');
-  } else if (metadata.git?.dirty_tree) {
-    issues.push('pre-run working tree was dirty');
+  } else {
+    if (metadata.git?.dirty_tree) {
+      issues.push('pre-run working tree was dirty');
+    }
+    if (metadata.status !== 'completed') {
+      issues.push(`benchmark metadata status is ${metadata.status || 'missing'}`);
+    }
+    const missing = missingSuites(metadata);
+    if (missing.length > 0) {
+      issues.push(`metadata missing completed suite(s): ${missing.join(', ')}`);
+    }
   }
   if (commands.found.length !== 7) {
     issues.push('not every benchmark suite produced evidence');
+  }
+  if (runScopedQueryPlans.length === 0) {
+    issues.push('run-scoped query plans missing');
   }
 
   return issues.length === 0
     ? 'candidate publishable local evidence; still not production-scale'
     : `not final publishable evidence: ${issues.join('; ')}`;
+}
+
+function metadataDockerResources(metadata) {
+  const resources = metadata?.environment?.docker_resources;
+  if (!resources) return dockerResources();
+
+  const memory = Number(resources.memory_bytes);
+  const memoryLabel = Number.isFinite(memory) && memory > 0
+    ? `${(memory / 1024 / 1024 / 1024).toFixed(2)} GiB`
+    : resources.memory_bytes;
+
+  return `${resources.cpus || 'TBD'} CPUs, ${memoryLabel}`;
+}
+
+function metadataServiceVersion(metadata, name, fallback) {
+  return metadata?.environment?.service_versions?.[name] || fallback;
 }
 
 function dbCount(sql) {
@@ -430,7 +472,7 @@ const report = `# PulseOps Benchmark Report: ${date}
 
 Status: evidence-backed local report for run ID \`${runId}\`; not production-scale
 
-Publishability: ${publishability(summaries.metadata, commands)}
+Publishability: ${publishability(summaries.metadata, commands, runScopedQueryPlans)}
 
 ## Environment
 
@@ -440,17 +482,19 @@ Publishability: ${publishability(summaries.metadata, commands)}
 | Dirty tree | ${dirtyTreeLabel(summaries.metadata)} |
 | Dirty tree details | ${dirtyTreeDetails(summaries.metadata) === 'none' ? 'none' : 'see Run Provenance'} |
 | Machine | ${os.cpus()[0]?.model || 'TBD'}, ${os.cpus().length} logical CPUs, ${(os.totalmem() / 1024 / 1024 / 1024).toFixed(2)} GiB host memory |
-| Docker resources | ${dockerResources()} |
-| OS | ${os.type()} ${os.release()} ${os.arch()} |
-| Node.js version | ${process.version} |
-| PostgreSQL version | ${versions.postgres} |
-| Redis version | ${versions.redis} |
-| Kafka version | ${versions.kafka} |
-| PostgreSQL row count | ${rawEvents} raw events |
-| Daily aggregate row count | ${dailyAggregates} rows |
-| Event partitions | ${partitionCount} child partitions |
-| k6 version | ${versions.k6} |
+| Docker resources | ${metadataDockerResources(summaries.metadata)} |
+| OS | ${summaries.metadata?.environment?.os || `${os.type()} ${os.release()} ${os.arch()}`} |
+| Node.js version | ${summaries.metadata?.environment?.node || process.version} |
+| PostgreSQL version | ${metadataServiceVersion(summaries.metadata, 'postgres', versions.postgres)} |
+| Redis version | ${metadataServiceVersion(summaries.metadata, 'redis', versions.redis)} |
+| Kafka version | ${metadataServiceVersion(summaries.metadata, 'kafka', versions.kafka)} |
+| PostgreSQL row count at report capture | ${rawEvents} raw events |
+| Daily aggregate row count at report capture | ${dailyAggregates} rows |
+| Event partitions at report capture | ${partitionCount} child partitions |
+| k6 version | ${metadataServiceVersion(summaries.metadata, 'k6', versions.k6)} |
 | Dataset | ${dataset} |
+
+Environment values come from pre-run metadata when available. PostgreSQL row counts are captured when this report is generated, after the benchmark and query-plan capture.
 
 ## Run Provenance
 
@@ -528,7 +572,7 @@ ${evidenceRows([
 - Worker throughput claims are limited to the bounded worker catch-up workload if the worker evidence file exists.
 - Hot-tenant database claims are limited to the aggregate-key pressure, representative EXPLAIN timings, reconciliation status, and after-run PostgreSQL snapshot in the hot-tenant DB evidence file if present.
 - Query plan claims from this run require run-scoped files above. Otherwise cite the reference query-plan files separately.
-- Treat this report as article-ready only if \`Dirty tree\` is \`no\`, run metadata exists, and every cited number comes from this run ID.
+- Treat this report as article-ready only if \`Dirty tree\` is \`no\`, run metadata status is \`completed\`, every requested suite is completed, run-scoped query plans are listed, and every cited number comes from this run ID.
 
 ## Claims Not Supported By This Run
 
@@ -537,7 +581,7 @@ ${evidenceRows([
 - Do not claim long-duration or million-event tenant-skew behavior unless that evidence file is present.
 - Do not claim realistic cache hit ratio from a cold/warm smoke measurement.
 - Do not claim Kafka lag limits beyond the captured lag evidence${Number.isFinite(workerLag) ? `; this run's worker final lag was ${workerLag}` : ''}.
-- Do not claim final publishable benchmark evidence from this report if \`Dirty tree\` is \`yes\` or run metadata is missing.
+- Do not claim final publishable benchmark evidence from this report if \`Dirty tree\` is \`yes\`, run metadata is missing/incomplete, or run-scoped query plans are missing.
 - The fallback k6 runner is pinned to \`${process.env.K6_DOCKER_IMAGE || 'grafana/k6:2.0.0'}\`; record a new exact version if you override it or use a local k6 binary.
 `;
 

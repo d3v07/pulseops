@@ -13,6 +13,7 @@ Do not publish specific throughput, latency, cache-hit, Kafka-lag, or availabili
 - Evidence guide: `docs/article-evidence.md`
 - Observability map: `docs/observability.md`
 - Benchmark report template: `docs/benchmarks/YYYY-MM-DD-pulseops-benchmark.md`
+- Clean publish local benchmark: `docs/benchmarks/2026-06-16-clean-publish-benchmark.md`
 - Full local benchmark evidence: `docs/benchmarks/2026-06-16-clean-full-benchmark.md` (records `Dirty tree | yes`; rerun after committing before citing final article numbers)
 - Canonical local smoke report: `docs/benchmarks/2026-06-16-final-benchmark-smoke-pulseops-benchmark.md`
 - Heavier ingest-scale report: `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md`
@@ -170,9 +171,13 @@ pnpm test:e2e  # Playwright
 
 ### Load Testing
 ```bash
+# Publishable local evidence must start from a clean tree.
+git status --short
+
 pnpm --silent benchmark:generate -- --tenants 100 --events 100000 --days 30 --hot-tenant-ratio 0.6 --late-arrival-ratio 0.05 --duplicate-ratio 0.01 --output jsonl > docs/benchmarks/evidence/events.jsonl
 RUN_ID=local-smoke API_URL=http://localhost:3001 GRAPHQL_URL=http://localhost:3002/graphql API_KEY=demo_key_change_this pnpm benchmark
-pnpm benchmark:report -- --run-id local-smoke --output docs/benchmarks/local-smoke-pulseops-benchmark.md
+RUN_ID=local-smoke pnpm query-plans:capture
+pnpm benchmark:report -- --run-id local-smoke --output docs/benchmarks/local-smoke-pulseops-benchmark.md --force
 RUN_ID=local-smoke pnpm validate:evidence  # writes docs/benchmarks/latest-pulseops-benchmark.md
 pnpm db:verify:fresh
 API_URL=http://localhost:3001 API_KEY=demo_key_change_this pnpm benchmark:ingest
@@ -194,7 +199,7 @@ These are benchmark targets and measurement areas, not measured claims.
 
 | Metric | Status | Notes |
 |--------|--------|-------|
-| Ingest throughput | Measured locally | See `docs/benchmarks/2026-06-16-clean-full-benchmark.md` and `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md`. Existing checked-in reports were dirty-tree runs; rerun clean before citing final article numbers. The 1000 RPS target was not sustained locally. |
+| Ingest throughput | Measured locally | Use `docs/benchmarks/2026-06-16-clean-publish-benchmark.md` for clean-tree article numbers. `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md` remains dirty-tree stress evidence. The 1000 RPS target was not sustained locally. |
 | Ingest p95 latency | Measured locally | See dated benchmark reports; request acceptance latency is not aggregate visibility latency. |
 | Dashboard query p95 | Measured locally | See dated reports; cache smoke is cold-vs-warm local evidence, not a production cache-hit-ratio benchmark. |
 | Worker catch-up | Measured locally | 200-event bounded local smoke run; cite the worker catch-up evidence file for the exact run ID. |

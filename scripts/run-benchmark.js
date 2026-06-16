@@ -20,6 +20,13 @@ const runId = process.env.RUN_ID || new Date().toISOString().replace(/[:.]/g, '-
 const evidenceDir = 'docs/benchmarks/evidence';
 const metadataPath = `${evidenceDir}/run-metadata-${runId}.json`;
 
+const unknownSuites = names.filter((name) => !suites[name]);
+if (unknownSuites.length > 0) {
+  console.error(`Unknown benchmark suite(s): ${unknownSuites.join(', ')}`);
+  console.error(`Available suites: ${Object.keys(suites).join(', ')}`);
+  process.exit(1);
+}
+
 function safeCommand(command) {
   try {
     return execSync(command, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
@@ -70,6 +77,29 @@ function selectedEnvironment() {
   );
 }
 
+function serviceVersions() {
+  const localK6 = safeCommand('k6 version');
+  const k6DockerImage = process.env.K6_DOCKER_IMAGE || 'grafana/k6:2.0.0';
+  const dockerK6 = localK6 === 'TBD'
+    ? safeCommand(`docker run --rm ${k6DockerImage} version 2>/dev/null | head -1`)
+    : localK6;
+
+  return {
+    postgres: safeCommand("docker exec pulseops-postgres psql -U pulseops -d pulseops_dev -tAc 'SHOW server_version;'"),
+    redis: safeCommand("docker exec pulseops-redis redis-server --version | awk '{print $3}'"),
+    kafka: safeCommand("docker exec pulseops-kafka /opt/kafka/bin/kafka-topics.sh --version 2>/dev/null | head -1"),
+    k6: localK6 === 'TBD' ? `${dockerK6} (Docker fallback image ${k6DockerImage})` : localK6,
+  };
+}
+
+function dbCounts() {
+  return {
+    raw_events: safeCommand('docker exec pulseops-postgres psql -U pulseops -d pulseops_dev -tAc "SELECT count(*) FROM events;"'),
+    daily_aggregates: safeCommand('docker exec pulseops-postgres psql -U pulseops -d pulseops_dev -tAc "SELECT count(*) FROM daily_aggregates;"'),
+    event_partitions: safeCommand('docker exec pulseops-postgres psql -U pulseops -d pulseops_dev -tAc "SELECT count(*) FROM pg_inherits WHERE inhparent = \'events\'::regclass;"'),
+  };
+}
+
 const startedAt = new Date().toISOString();
 const preRunStatus = safeCommand('git status --short');
 const metadata = {
@@ -92,6 +122,8 @@ const metadata = {
       cpus: safeCommand("docker info --format '{{.NCPU}}' 2>/dev/null"),
       memory_bytes: safeCommand("docker info --format '{{.MemTotal}}' 2>/dev/null"),
     },
+    service_versions: serviceVersions(),
+    db_counts_before: dbCounts(),
     overrides: selectedEnvironment(),
   },
   commands: names.map((name) => ({
@@ -110,11 +142,6 @@ writeMetadata();
 
 for (const name of names) {
   const command = suites[name];
-  if (!command) {
-    console.error(`Unknown benchmark suite: ${name}`);
-    console.error(`Available suites: ${Object.keys(suites).join(', ')}`);
-    process.exit(1);
-  }
 
   console.log(`Running ${name} with RUN_ID=${runId}: ${command.join(' ')}`);
   const result = spawnSync(command[0], command.slice(1), {

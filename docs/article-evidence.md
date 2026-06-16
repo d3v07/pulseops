@@ -6,13 +6,14 @@ Do not use it as a hype sheet. A public claim is safe only when it points to a d
 
 ## Publishability Status
 
-The repository has useful local evidence, but no checked-in benchmark report currently qualifies as final publishable performance evidence under the stricter clean-tree rule.
+The repository now has one checked-in benchmark report that qualifies as candidate publishable local evidence under the stricter clean-tree rule:
 
-- `docs/benchmarks/2026-06-16-clean-full-benchmark.md` is the best full-suite local run, but it records `Dirty tree | yes`.
+- `docs/benchmarks/2026-06-16-clean-publish-benchmark.md` records run ID `2026-06-16-clean-publish-benchmark`, commit `63f9556cefad9548774c0eca17b01e558eda3d87`, `Dirty tree | no`, completed metadata, all benchmark suites, and run-scoped query plans.
+- `docs/benchmarks/2026-06-16-clean-full-benchmark.md` is an older full-suite local run, but it records `Dirty tree | yes`.
 - `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md` is useful stress evidence, but it also records a dirty tree and should be framed as internal/local stress evidence.
-- Future runs now write `docs/benchmarks/evidence/run-metadata-<run-id>.json` before benchmark suites start, so the report generator can distinguish pre-run git cleanliness from evidence files created by the run.
+- Future runs write `docs/benchmarks/evidence/run-metadata-<run-id>.json` before benchmark suites start, so the report generator can distinguish pre-run git cleanliness from evidence files created by the run.
 
-For final article numbers, commit implementation and documentation changes first, rerun the clean benchmark flow, and cite only a report that says `Dirty tree | no`.
+For final article numbers, cite only `docs/benchmarks/2026-06-16-clean-publish-benchmark.md` or a newer report that also says `Dirty tree | no`.
 
 ## A. Safe Public Claims
 
@@ -46,10 +47,16 @@ Do not publish these claims from current evidence:
 
 ## C. Evidence-Backed Benchmark Numbers
 
-Existing measured numbers can be used for internal review, but final article publication should wait for a clean-tree rerun.
+Use the clean publish run for article numbers. Keep older dirty-tree reports as review/history evidence only.
 
 | Evidence | Current measured result | Publish caveat |
 | --- | ---: | --- |
+| Clean publish local benchmark | `docs/benchmarks/2026-06-16-clean-publish-benchmark.md` completed ingest, hot tenant, hot DB reconciliation, dashboard, cache, worker catch-up, backpressure, and query-plan capture | Candidate publishable local evidence; still not production-scale |
+| Ingest throughput in clean publish run | 400 requests, 20.00 req/s, p95 7.19 ms, 0.00% HTTP failures | Local request-acceptance number only |
+| Hot-tenant DB reconciliation in clean publish run | 425 persisted hot-test events, hot class 322/425, Kafka lag 0 | Local short run; not long-duration contention evidence |
+| Dashboard query in clean publish run | 42,399 GraphQL requests, 2119.62 req/s, p95 6.60 ms, 0.00% HTTP failures | Local k6 query mix; not a production dashboard SLO |
+| Cache smoke in clean publish run | Cold 30.97 ms, warm median 1.56 ms, warm p95 3.05 ms over 10 warm requests | Cold-vs-warm local timing, not cache-hit ratio |
+| Worker catch-up in clean publish run | 200 accepted events, 200 persisted rows, final Kafka lag 0, 111.90 persisted events/s until caught up | Bounded local worker catch-up smoke |
 | Clean full local benchmark | `docs/benchmarks/2026-06-16-clean-full-benchmark.md` completed ingest, hot tenant, hot DB reconciliation, dashboard, cache, worker catch-up, backpressure, and query-plan capture | Report says `Dirty tree | yes`; rerun after commit before final citation |
 | Ingest throughput in clean-full run | 400 requests, 20.00 req/s, p95 8.02 ms, 0.00% HTTP failures | Local request-acceptance number only |
 | Hot-tenant DB reconciliation in clean-full run | 424 persisted hot-test events, hot class 349/424, Kafka lag 0 | Local short run; not long-duration contention evidence |
@@ -74,7 +81,7 @@ Existing measured numbers can be used for internal review, but final article pub
 | Events are partitioned by timestamp | `scripts/init-db.sql`, `migrations/006_performance_optimizations.sql`, `docs/query-plans/2026-06-16-clean-full-benchmark-partition-pruning-24h.md`, `docs/query-plans/2026-06-16-clean-full-benchmark-partition-pruning-30d.md` |
 | Index choices are query-plan-backed | `docs/query-plans/2026-06-16-clean-full-benchmark-tenant-dashboard-chosen-index.md`, `docs/query-plans/2026-06-16-clean-full-benchmark-aggregate-daily-dashboard.md` |
 | Hot-tenant skew was measured locally | `tests/load/hot-tenant.js`, `scripts/seed-benchmark-tenants.ts`, `scripts/measure-hot-tenant-db.ts`, `docs/benchmarks/evidence/hot-tenant-db-2026-06-16-clean-full-benchmark.json` |
-| Worker catch-up was measured locally | `scripts/measure-worker-catchup.ts`, `docs/benchmarks/evidence/worker-catchup-2026-06-16-clean-full-benchmark.json` |
+| Worker catch-up was measured locally | `scripts/measure-worker-catchup.ts`, `docs/benchmarks/evidence/worker-catchup-2026-06-16-clean-publish-benchmark.json` |
 | Ingest-scale stress showed backlog | `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md`, `docs/benchmarks/evidence/ingest-scale-snapshot-2026-06-16.json` |
 | Observability questions and current gaps | `docs/observability.md` |
 | Fresh migration path proof | `docs/migrations/safe-migration-example.md`, `docs/migrations/evidence/fresh-migration-2026-06-16-final-fresh-migration.txt` |
@@ -214,11 +221,11 @@ WARM_ITERATIONS=10 \
 pnpm benchmark
 ```
 
-Generate the report and query plans:
+Capture query plans, then generate the report:
 
 ```bash
-RUN_ID=YYYY-MM-DD-clean-full-benchmark pnpm benchmark:report -- --run-id YYYY-MM-DD-clean-full-benchmark --force
 RUN_ID=YYYY-MM-DD-clean-full-benchmark ./scripts/capture-query-plans.sh
+RUN_ID=YYYY-MM-DD-clean-full-benchmark pnpm benchmark:report -- --run-id YYYY-MM-DD-clean-full-benchmark --output docs/benchmarks/YYYY-MM-DD-clean-full-benchmark.md --force
 ```
 
 The resulting report must say:
@@ -229,14 +236,8 @@ Dirty tree | no
 
 ## K. Article Paragraph
 
-Current checked-in evidence supports a no-number paragraph. Do not paste measured performance numbers into the article until a fresh report records `Dirty tree | no`.
+Use this paragraph with the clean publish report. It includes measured numbers from one clean local run only.
 
-Safe paragraph today:
+Safe paragraph:
 
-While building PulseOps, I saw a smaller project-scale version of the coordination problem. A single incoming event was not just one database write. It entered through a Fastify ingest API, was accepted after Kafka publish, consumed by a worker, written idempotently into partitioned PostgreSQL, aggregated into daily buckets, and later served through Redis-versioned GraphQL dashboard cache paths. The point was not that PulseOps operated at massive scale. It did not. The useful lesson was that HTTP acceptance, queue lag, database visibility, tenant-aware metrics, cache freshness, and dashboard latency are different stages, and each one needs to be coordinated. Postgres did not become less important; it became too important to leave alone, because the surrounding platform decides how truth is routed, cached, migrated, observed, and recovered.
-
-After a clean-tree benchmark exists, add exactly one sentence with numbers from that one report, for example:
-
-```text
-In a clean local Docker benchmark on <date>, <single-run measured result from docs/benchmarks/...>.
-```
+While building PulseOps, I saw a smaller project-scale version of the coordination problem. A single incoming event was not just one database write. It entered through a Fastify ingest API, was accepted after Kafka publish, consumed by a worker, written idempotently into partitioned PostgreSQL, aggregated into daily buckets, and later served through Redis-versioned GraphQL dashboard cache paths. In a clean local Docker benchmark on June 16, 2026, the ingest acceptance suite ran 400 batch requests at 20.00 requests per second with 7.19 ms p95 HTTP latency and 0.00% HTTP failures, while the worker catch-up suite accepted 200 events, persisted 200 raw rows, and ended with Kafka lag at 0. The point was not that PulseOps operated at massive scale. It did not. The useful lesson was that HTTP acceptance, queue lag, database visibility, tenant-aware metrics, cache freshness, and dashboard latency are different stages, and each one needs to be coordinated. Postgres did not become less important; it became too important to leave alone, because the surrounding platform decides how truth is routed, cached, migrated, observed, and recovered.
