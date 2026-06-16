@@ -13,7 +13,7 @@ Do not publish specific throughput, latency, cache-hit, Kafka-lag, or availabili
 - Evidence guide: `docs/article-evidence.md`
 - Observability map: `docs/observability.md`
 - Benchmark report template: `docs/benchmarks/YYYY-MM-DD-pulseops-benchmark.md`
-- Clean full local benchmark: `docs/benchmarks/2026-06-16-clean-full-benchmark.md`
+- Full local benchmark evidence: `docs/benchmarks/2026-06-16-clean-full-benchmark.md` (records `Dirty tree | yes`; rerun after committing before citing final article numbers)
 - Canonical local smoke report: `docs/benchmarks/2026-06-16-final-benchmark-smoke-pulseops-benchmark.md`
 - Heavier ingest-scale report: `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md`
 - Synthetic skew generator: `scripts/generate-skewed-events.ts`
@@ -194,14 +194,14 @@ These are benchmark targets and measurement areas, not measured claims.
 
 | Metric | Status | Notes |
 |--------|--------|-------|
-| Ingest throughput | Measured locally | See `docs/benchmarks/2026-06-16-clean-full-benchmark.md` for the clean full local run, and `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md` for the heavier fixed-rate ingest runs. The 1000 RPS target was not sustained locally. |
-| Ingest p95 latency | Measured locally | See dated benchmark reports; request acceptance latency is not aggregate visibility latency |
-| Dashboard query p95 | Measured locally | See canonical smoke report; includes k6 dashboard smoke and cold/warm cache smoke |
-| Worker catch-up | Measured locally | 200-event local smoke run; see canonical smoke report |
+| Ingest throughput | Measured locally | See `docs/benchmarks/2026-06-16-clean-full-benchmark.md` and `docs/benchmarks/2026-06-16-ingest-scale-pulseops-benchmark.md`. Existing checked-in reports were dirty-tree runs; rerun clean before citing final article numbers. The 1000 RPS target was not sustained locally. |
+| Ingest p95 latency | Measured locally | See dated benchmark reports; request acceptance latency is not aggregate visibility latency. |
+| Dashboard query p95 | Measured locally | See dated reports; cache smoke is cold-vs-warm local evidence, not a production cache-hit-ratio benchmark. |
+| Worker catch-up | Measured locally | 200-event bounded local smoke run; cite the worker catch-up evidence file for the exact run ID. |
 | Kafka lag | Measured locally | Smoke run returned lag to 0; heavier ingest-scale snapshot captured 10,254,305 queued messages. Do not claim a lag limit or freshness guarantee. |
 | Tenant skew impact | Smoke measured locally | Canonical local smoke reconciled 249 persisted hot-test events with Kafka lag 0: hot 201, quiet 40, medium 8. Evidence: `docs/benchmarks/evidence/hot-tenant-db-2026-06-16-final-benchmark-smoke.json`; full long-duration skew benchmark still needed |
 | Hot-tenant DB pressure | Measured locally when `benchmark:hot-db -- --require-complete` is run | Aggregate-key pressure, request/persistence/lag reconciliation, and after-run DB snapshot; not continuous lock sampling |
-| Backpressure behavior | TBD | Record rate limits, errors, queue lag, and recovery |
+| Backpressure behavior | k6 load-script evidence only | Correlate with Kafka lag, worker catch-up, and DB metrics before making stronger backpressure claims. |
 
 ## Deployment
 

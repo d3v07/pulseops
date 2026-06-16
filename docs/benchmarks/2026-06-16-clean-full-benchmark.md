@@ -1,6 +1,8 @@
 # PulseOps Benchmark Report: 2026-06-16
 
-Status: evidence-backed local report for run ID `2026-06-16-clean-full-benchmark`; not production-scale
+Status: evidence-backed local report for run ID `2026-06-16-clean-full-benchmark`; dirty-tree evidence; not production-scale
+
+Publishability: not final publishable article evidence because this report records `Dirty tree | yes`. Use it for review and methodology, then rerun from a clean commit before citing final numbers publicly.
 
 ## Environment
 
@@ -20,6 +22,8 @@ Status: evidence-backed local report for run ID `2026-06-16-clean-full-benchmark
 | Event partitions | 7 child partitions |
 | k6 version | k6 v2.0.0+dirty (commit/8c3be52cc1-dirty, go1.26.3, linux/arm64) (Docker fallback image grafana/k6:2.0.0) |
 | Dataset | local Docker dataset at report generation time |
+
+The dashboard cache measurement in this run used the default demo org/project, while the hot-tenant and run-scoped raw-event query plans target a seeded benchmark org/project. Treat the cache row as same-run local cache-path evidence, not as the hot tenant's cache latency.
 
 ## Commands
 

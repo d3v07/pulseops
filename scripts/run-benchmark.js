@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 
-const { spawnSync } = require('node:child_process');
+const { spawnSync, execSync } = require('node:child_process');
 const { mkdirSync, writeFileSync } = require('node:fs');
+const os = require('node:os');
 
 const suites = {
   ingest: ['node', 'scripts/run-k6.js', 'tests/load/ingest-throughput.js'],
@@ -16,9 +17,96 @@ const suites = {
 const requested = process.argv.slice(2);
 const names = requested.length ? requested : Object.keys(suites);
 const runId = process.env.RUN_ID || new Date().toISOString().replace(/[:.]/g, '-');
+const evidenceDir = 'docs/benchmarks/evidence';
+const metadataPath = `${evidenceDir}/run-metadata-${runId}.json`;
 
-mkdirSync('docs/benchmarks/evidence', { recursive: true });
-writeFileSync('docs/benchmarks/evidence/latest-run-id.txt', `${runId}\n`, 'utf8');
+function safeCommand(command) {
+  try {
+    return execSync(command, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch (_error) {
+    return 'TBD';
+  }
+}
+
+function selectedEnvironment() {
+  const allowed = [
+    'API_URL',
+    'GRAPHQL_URL',
+    'RATE',
+    'DURATION',
+    'BATCH_SIZE',
+    'START_RATE',
+    'PEAK_RATE',
+    'RAMP_DURATION',
+    'HOLD_DURATION',
+    'RAMP_DOWN_DURATION',
+    'VUS',
+    'SLEEP_SECONDS',
+    'BURST_RATE',
+    'BURST_RAMP',
+    'BURST_HOLD',
+    'RECOVERY_RATE',
+    'RECOVERY',
+    'PREALLOCATED_VUS',
+    'MAX_VUS',
+    'EVENTS',
+    'TIMEOUT_MS',
+    'POLL_MS',
+    'WARM_ITERATIONS',
+    'TENANT_KEYS_FILE',
+    'ORG_ID',
+    'PROJECT_ID',
+    'START_DATE',
+    'END_DATE',
+    'FILTER_RATIO',
+    'HOT_TENANT_RATIO',
+    'HOT_TENANT_COUNT',
+  ];
+
+  return Object.fromEntries(
+    allowed
+      .filter((name) => process.env[name] !== undefined)
+      .map((name) => [name, process.env[name]])
+  );
+}
+
+const startedAt = new Date().toISOString();
+const preRunStatus = safeCommand('git status --short');
+const metadata = {
+  run_id: runId,
+  started_at: startedAt,
+  completed_at: null,
+  status: 'running',
+  suites_requested: names,
+  suites_completed: [],
+  git: {
+    commit: safeCommand('git rev-parse HEAD'),
+    branch: safeCommand('git rev-parse --abbrev-ref HEAD'),
+    dirty_tree: preRunStatus.length > 0,
+    dirty_status: preRunStatus,
+  },
+  environment: {
+    os: `${os.type()} ${os.release()} ${os.arch()}`,
+    node: process.version,
+    docker_resources: {
+      cpus: safeCommand("docker info --format '{{.NCPU}}' 2>/dev/null"),
+      memory_bytes: safeCommand("docker info --format '{{.MemTotal}}' 2>/dev/null"),
+    },
+    overrides: selectedEnvironment(),
+  },
+  commands: names.map((name) => ({
+    suite: name,
+    command: suites[name] ? suites[name].join(' ') : null,
+  })),
+};
+
+function writeMetadata() {
+  writeFileSync(metadataPath, `${JSON.stringify(metadata, null, 2)}\n`, 'utf8');
+}
+
+mkdirSync(evidenceDir, { recursive: true });
+writeFileSync(`${evidenceDir}/latest-run-id.txt`, `${runId}\n`, 'utf8');
+writeMetadata();
 
 for (const name of names) {
   const command = suites[name];
@@ -38,6 +126,17 @@ for (const name of names) {
   });
 
   if (result.status !== 0) {
+    metadata.status = 'failed';
+    metadata.failed_suite = name;
+    metadata.completed_at = new Date().toISOString();
+    writeMetadata();
     process.exit(result.status || 1);
   }
+
+  metadata.suites_completed.push(name);
+  writeMetadata();
 }
+
+metadata.status = 'completed';
+metadata.completed_at = new Date().toISOString();
+writeMetadata();
