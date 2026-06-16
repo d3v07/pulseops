@@ -1,0 +1,7 @@
+worker_events_processed_total{topic="events-raw",partition="0",result="inserted"} 3
+worker_events_processed_total{topic="events-raw",partition="1",result="inserted"} 2
+worker_event_processing_duration_seconds_count{topic="events-raw",partition="0",result="inserted"} 3
+worker_event_processing_duration_seconds_count{topic="events-raw",partition="1",result="inserted"} 2
+worker_cache_invalidations_total 5
+worker_db_connections_active 0
+worker_db_connections_idle 1

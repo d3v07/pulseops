@@ -1,0 +1,109 @@
+{
+  "captured_at_utc": "2026-06-16T20:30:46Z",
+  "repo_commit": "112ba0414fa55bb431e814441e85ebd925107347",
+  "dirty_tree": true,
+  "environment": {
+    "os": "Darwin 25.5.0 arm64",
+    "node": "v25.3.0",
+    "docker_resources": {
+      "cpus": 12,
+      "memory_bytes": 8217165824
+    }
+  },
+  "ingest_runs": [
+    {
+      "run_id": "2026-06-16-ingest-100rps",
+      "evidence_file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-ingest-100rps.json",
+      "command": "RUN_ID=2026-06-16-ingest-100rps TENANT_KEYS_FILE=tmp/bench-tenants-load.json API_URL=http://localhost:3001 RATE=100 DURATION=2m PREALLOCATED_VUS=100 MAX_VUS=200 pnpm benchmark:ingest",
+      "target_request_rate_per_second": 100,
+      "duration": "2m",
+      "batch_size": 50,
+      "http_requests": 12000,
+      "actual_request_rate_per_second": 99.99836898493587,
+      "attempted_events_from_completed_requests": 600000,
+      "http_req_failed_rate": 0,
+      "checks_rate": 1,
+      "dropped_iterations": 0,
+      "http_req_duration_ms": {
+        "median": 3.1737705,
+        "p95": 10.950743749999999,
+        "p99": 86.58365791999998
+      }
+    },
+    {
+      "run_id": "2026-06-16-ingest-500rps",
+      "evidence_file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-ingest-500rps.json",
+      "command": "RUN_ID=2026-06-16-ingest-500rps TENANT_KEYS_FILE=tmp/bench-tenants-load.json API_URL=http://localhost:3001 RATE=500 DURATION=2m PREALLOCATED_VUS=200 MAX_VUS=600 pnpm benchmark:ingest",
+      "target_request_rate_per_second": 500,
+      "duration": "2m",
+      "batch_size": 50,
+      "http_requests": 58882,
+      "actual_request_rate_per_second": 490.36287472599633,
+      "attempted_events_from_completed_requests": 2944100,
+      "http_req_failed_rate": 0,
+      "checks_rate": 1,
+      "dropped_iterations": 1119,
+      "http_req_duration_ms": {
+        "median": 7.7443124999999995,
+        "p95": 716.9442645999999,
+        "p99": 1491.4699039999998
+      }
+    },
+    {
+      "run_id": "2026-06-16-ingest-1000rps",
+      "evidence_file": "docs/benchmarks/evidence/ingest-throughput-2026-06-16-ingest-1000rps.json",
+      "command": "RUN_ID=2026-06-16-ingest-1000rps TENANT_KEYS_FILE=tmp/bench-tenants-load.json API_URL=http://localhost:3001 RATE=1000 DURATION=5m PREALLOCATED_VUS=500 MAX_VUS=1400 pnpm benchmark:ingest",
+      "target_request_rate_per_second": 1000,
+      "duration": "5m",
+      "batch_size": 50,
+      "http_requests": 141102,
+      "actual_request_rate_per_second": 469.3658658253587,
+      "attempted_events_from_completed_requests": 7055100,
+      "http_req_failed_rate": 0.007391815849527293,
+      "checks_rate": 0.9926081841504727,
+      "dropped_iterations": 158898,
+      "http_req_duration_ms": {
+        "median": 2684.787085,
+        "p95": 4511.5618967,
+        "p99": 15000.34296126
+      }
+    }
+  ],
+  "postgres_snapshot": {
+    "captured_at_postgres": "2026-06-16 20:30:46.148874+00",
+    "total_events_table_rows": 918158,
+    "persisted_events_by_ingest_run_id": [
+      {
+        "run_id": "2026-06-16-ingest-100rps",
+        "persisted_events": 293630
+      }
+    ],
+    "note": "At snapshot time, only the 100 RPS run had partially appeared in PostgreSQL. The 500 RPS and 1000 RPS run IDs were not visible yet because the worker was still consuming Kafka backlog."
+  },
+  "kafka_lag_snapshot": {
+    "consumer_group": "pulseops-aggregators",
+    "topic": "events-raw",
+    "partitions": [
+      {
+        "partition": 0,
+        "current_offset": 305774,
+        "log_end_offset": 3722428,
+        "lag": 3416654
+      },
+      {
+        "partition": 1,
+        "current_offset": 306765,
+        "log_end_offset": 3714078,
+        "lag": 3407313
+      },
+      {
+        "partition": 2,
+        "current_offset": 305939,
+        "log_end_offset": 3736277,
+        "lag": 3430338
+      }
+    ],
+    "total_lag": 10254305
+  },
+  "interpretation": "These fixed-rate ingest runs prove local HTTP ingest behavior and show worker/database catch-up lag under high batch load. They do not prove that all attempted events were persisted or aggregated by the snapshot time."
+}

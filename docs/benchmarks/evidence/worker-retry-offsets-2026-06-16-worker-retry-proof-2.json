@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-06-16-worker-retry-proof-2",
+  "kafka_group_id": "pulseops-retry-proof-2026-06-16-worker-retry-proof-2",
+  "warmup_event_id": "8b83ffb4-34a6-4269-af2c-09bab8e98fd3",
+  "probe_event_id": "78e94b33-861b-4924-9c74-c17ff57dee35",
+  "crash_exit_code": 86,
+  "warmup_state": {
+    "events": 1,
+    "dedupe_keys": 1,
+    "event_count_aggregate": 1
+  },
+  "after_crash_state": {
+    "events": 1,
+    "dedupe_keys": 1,
+    "event_count_aggregate": 1
+  },
+  "after_replay_state": {
+    "events": 1,
+    "dedupe_keys": 1,
+    "event_count_aggregate": 1
+  },
+  "kafka_lag_after_warmup": 0,
+  "kafka_lag_after_crash": 1,
+  "kafka_lag_after_replay": 0,
+  "output": "docs/benchmarks/evidence/worker-retry-offsets-2026-06-16-worker-retry-proof-2.json",
+  "proof_note": "HTTP ingest reached Kafka; controlled worker exited after processEvent and before commit; restart replayed the message without double-counting and committed lag to zero."
+}

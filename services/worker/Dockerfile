@@ -10,4 +10,6 @@ RUN pnpm install --no-frozen-lockfile
 COPY . .
 RUN pnpm build
 
+EXPOSE 3003
+
 CMD ["pnpm", "start"]

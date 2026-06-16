@@ -1,0 +1,9 @@
+Command:
+docker exec pulseops-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group pulseops-aggregators
+
+Captured after the reduced 2026-06-16-smoke2 benchmark run.
+
+GROUP                TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                          HOST            CLIENT-ID
+pulseops-aggregators events-raw      0          170949          203273          32324           pulseops-worker-b6cce9c6-fd6f-47e2-afcd-fde86002447c /172.23.0.7     pulseops-worker
+pulseops-aggregators events-raw      1          171238          204119          32881           pulseops-worker-b6cce9c6-fd6f-47e2-afcd-fde86002447c /172.23.0.7     pulseops-worker
+pulseops-aggregators events-raw      2          170921          203231          32310           pulseops-worker-b6cce9c6-fd6f-47e2-afcd-fde86002447c /172.23.0.7     pulseops-worker

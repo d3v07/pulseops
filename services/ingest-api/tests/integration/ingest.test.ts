@@ -33,6 +33,20 @@ describe('Ingest API Integration Tests', () => {
         expect(response.status).toBe(401);
     });
 
+    it('should reject cross-project event writes for project-scoped API keys', async () => {
+        const response = await request(INGEST_API_URL)
+            .post('/api/v1/events')
+            .set('X-API-Key', API_KEY)
+            .send({
+                event_name: 'cross_project_attempt',
+                project_id: '00000000-0000-0000-0000-000000000099',
+                user_id: 'test_user_123',
+            });
+
+        expect(response.status).toBe(403);
+        expect(response.body.error).toContain('Project does not match');
+    });
+
     it('should reject invalid event data', async () => {
         const response = await request(INGEST_API_URL)
             .post('/api/v1/events')
@@ -43,6 +57,24 @@ describe('Ingest API Integration Tests', () => {
             });
 
         expect(response.status).toBe(400);
+    });
+
+    it('should reject cross-project batch writes for project-scoped API keys', async () => {
+        const response = await request(INGEST_API_URL)
+            .post('/api/v1/events/batch')
+            .set('X-API-Key', API_KEY)
+            .send({
+                events: [
+                    {
+                        event_name: 'cross_project_batch_attempt',
+                        project_id: '00000000-0000-0000-0000-000000000099',
+                        user_id: 'test_user_123',
+                    },
+                ],
+            });
+
+        expect(response.status).toBe(403);
+        expect(response.body.error).toContain('Project does not match');
     });
 
     it('should accept batch events', async () => {
@@ -73,5 +105,15 @@ describe('Ingest API Integration Tests', () => {
             .send({ events });
 
         expect(response.status).toBe(400);
+    });
+
+    it('should expose Prometheus metrics for ingest coordination', async () => {
+        const response = await request(INGEST_API_URL).get('/metrics');
+
+        expect(response.status).toBe(200);
+        expect(response.text).toContain('http_requests_total');
+        expect(response.text).toContain('events_ingested_total');
+        expect(response.text).toContain('kafka_messages_produced_total');
+        expect(response.text).toContain('db_connections_active');
     });
 });

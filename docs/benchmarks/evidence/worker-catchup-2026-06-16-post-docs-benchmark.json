@@ -1,0 +1,106 @@
+{
+  "run_id": "2026-06-16-post-docs-benchmark",
+  "captured_at": "2026-06-16T20:14:53.974Z",
+  "requested_events": 20,
+  "accepted_events": 20,
+  "persisted_events": 20,
+  "batch_size": 5,
+  "batch_statuses": {
+    "202": 4
+  },
+  "acceptance_duration_ms": 72.512,
+  "catchup_duration_ms": 1862.986,
+  "accepted_events_per_second": 275.82,
+  "persisted_events_per_second_until_caught_up": 10.74,
+  "kafka_lag_before": {
+    "captured_at": "2026-06-16T20:14:50.975Z",
+    "partitions": [
+      {
+        "topic": "events-raw",
+        "partition": 0,
+        "current_offset": 207752,
+        "log_end_offset": 207752,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 1,
+        "current_offset": 208729,
+        "log_end_offset": 208729,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 2,
+        "current_offset": 207822,
+        "log_end_offset": 207822,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0
+  },
+  "kafka_lag_after": {
+    "captured_at": "2026-06-16T20:14:53.972Z",
+    "partitions": [
+      {
+        "topic": "events-raw",
+        "partition": 0,
+        "current_offset": 207764,
+        "log_end_offset": 207764,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 1,
+        "current_offset": 208732,
+        "log_end_offset": 208732,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 2,
+        "current_offset": 207827,
+        "log_end_offset": 207827,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0
+  },
+  "batches": [
+    {
+      "status": 202,
+      "accepted": 5,
+      "duration_ms": 56.388
+    },
+    {
+      "status": 202,
+      "accepted": 5,
+      "duration_ms": 6.262
+    },
+    {
+      "status": 202,
+      "accepted": 5,
+      "duration_ms": 4.925
+    },
+    {
+      "status": 202,
+      "accepted": 5,
+      "duration_ms": 4.308
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 1291.916,
+      "persisted_events": 2,
+      "kafka_lag": 0,
+      "active_db_connections": 1
+    },
+    {
+      "elapsed_ms": 1862.986,
+      "persisted_events": 20,
+      "kafka_lag": 0,
+      "active_db_connections": 1
+    }
+  ],
+  "safe_claim_note": "Local worker catch-up smoke measurement from HTTP acceptance through Kafka to persisted PostgreSQL rows."
+}

@@ -1,0 +1,61 @@
+{
+  "run_id": "2026-06-16-harness-smoke3",
+  "captured_at": "2026-06-16T19:17:39.744Z",
+  "graphql_url": "http://localhost:3002/graphql",
+  "org_id": "00000000-0000-0000-0000-000000000001",
+  "project_id": "00000000-0000-0000-0000-000000000002",
+  "date_range": {
+    "start": "2026-06-01",
+    "end": "2026-06-30"
+  },
+  "cache_namespace": {
+    "version": "611772",
+    "deleted_keys_before_cold_run": [
+      "events-series:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}",
+      "total:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{\"segment\":\"pro\"}",
+      "total:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "events-series:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{\"segment\":\"pro\"}",
+      "dau:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{\"segment\":\"pro\"}",
+      "dau:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "events:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{\"segment\":\"pro\"}",
+      "events:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}"
+    ],
+    "keys_after_cold_run": [
+      "total:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "dau:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):{}",
+      "events:00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002:v611772:Mon Jun 01 2026 00:00:00 GMT+0000 (Coordinated Universal Time):Tue Jun 30 2026 00:00:00 GMT+0000 (Coordinated Universal Time):all:{}"
+    ]
+  },
+  "cold": {
+    "label": "cold-cache-miss",
+    "duration_ms": 33.37,
+    "status": 200,
+    "graphql_errors": 0,
+    "total_events": 129148
+  },
+  "warm": [
+    {
+      "label": "warm-cache-hit-1",
+      "duration_ms": 2.324,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 129148
+    },
+    {
+      "label": "warm-cache-hit-2",
+      "duration_ms": 2.74,
+      "status": 200,
+      "graphql_errors": 0,
+      "total_events": 129148
+    }
+  ],
+  "summary": {
+    "warm_iterations": 2,
+    "warm_min_ms": 2.324,
+    "warm_median_ms": 2.324,
+    "warm_p95_ms": 2.74,
+    "warm_max_ms": 2.74,
+    "cold_to_warm_median_ratio": 14.36
+  },
+  "safe_claim_note": "This is a local cold-vs-warm GraphQL dashboard cache measurement. It is not a production cache-hit-ratio benchmark."
+}

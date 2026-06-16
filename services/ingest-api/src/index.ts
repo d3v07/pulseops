@@ -10,9 +10,23 @@ import rateLimit from '@fastify/rate-limit';
 import Redis from 'ioredis';
 import { Kafka } from 'kafkajs';
 import { Pool } from 'pg';
-import { randomUUID } from 'node:crypto';
-import { eventValidationSchema, type Event } from './schemas/event';
+import { createHash, randomUUID } from 'node:crypto';
+import { ZodError } from 'zod';
+import { type Event } from './schemas/event';
 import { apiKeyAuth } from './middleware/auth';
+import {
+  bindEventToTenant,
+  kafkaKeyForEvent,
+  MissingProjectError,
+  ProjectMismatchError,
+} from './events';
+import {
+  metrics,
+  metricsHandler,
+  observeHttpRequest,
+  recordDbPoolGauges,
+  register as metricsRegister,
+} from './metrics';
 
 const PORT = parseInt(process.env.PORT || '3001', 10);
 const KAFKA_BROKERS = (process.env.KAFKA_BROKERS || 'localhost:9092').split(',');
@@ -62,13 +76,24 @@ const app = Fastify({
     timeWindow: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
     redis,
     keyGenerator: (req) => {
-      const apiKey = req.headers['x-api-key'] as string;
-      return apiKey || req.ip;
+      const header = req.headers['x-api-key'];
+      const apiKey = Array.isArray(header) ? header[0] : header;
+      return apiKey ? createHash('sha256').update(apiKey).digest('hex') : req.ip;
     },
+  });
+
+  app.addHook('onRequest', async (request) => {
+    (request as any).metricsStartedAt = process.hrtime.bigint();
+  });
+
+  app.addHook('onResponse', async (request, reply) => {
+    observeHttpRequest(request, reply);
   });
 
   // Health check endpoint
   app.get('/health', async () => {
+    recordDbPoolGauges(db);
+
     return {
       status: 'healthy',
       timestamp: new Date().toISOString(),
@@ -80,49 +105,59 @@ const app = Fastify({
     };
   });
 
+  app.get('/metrics', async (_req, reply) => {
+    recordDbPoolGauges(db);
+    return reply
+      .header('Content-Type', metricsRegister.contentType)
+      .send(await metricsHandler());
+  });
+
   // Event ingestion endpoint
   app.post<{ Body: Event }>('/api/v1/events', async (req, reply) => {
     // Auth check
-    await apiKeyAuth(db, redis)(req, reply);
+    const authenticated = await apiKeyAuth(db, redis)(req, reply);
+    if (!authenticated) {
+      return reply;
+    }
 
     const startTime = Date.now();
 
     try {
-      // Validate event payload
-      const validatedEvent = eventValidationSchema.parse(req.body);
-
-      // Attach org_id and project_id from auth context
-      const event = {
-        id: randomUUID(),
-        org_id: req.orgId,
-        project_id: req.projectId || validatedEvent.project_id,
-        event_name: validatedEvent.event_name,
-        user_id: validatedEvent.user_id,
-        session_id: validatedEvent.session_id || randomUUID(),
-        properties: validatedEvent.properties || {},
-        timestamp: validatedEvent.timestamp || new Date().toISOString(),
-      };
+      const event = bindEventToTenant(req.body, {
+        orgId: req.orgId,
+        projectId: req.projectId,
+      });
 
       // Publish to Kafka topic
-      await producer.send({
+      const metadata = await producer.send({
         topic: 'events-raw',
         messages: [
           {
-            key: event.org_id,
+            key: kafkaKeyForEvent(event),
             value: JSON.stringify(event),
             headers: {
               trace_id: req.id,
+              request_id: req.id,
             },
           },
         ],
       });
 
       const latency = Date.now() - startTime;
+      metrics.eventsIngested.inc({ org_id: event.org_id, project_id: event.project_id });
+      metrics.eventIngestionDuration.observe({ type: 'single' }, latency / 1000);
+      metrics.kafkaMessagesProduced.inc({ topic: 'events-raw' });
 
       req.log.info({
         event_id: event.id,
         org_id: event.org_id,
+        project_id: event.project_id,
+        tenant: `${event.org_id}:${event.project_id}`,
         event_name: event.event_name,
+        request_id: req.id,
+        trace_id: req.id,
+        kafka_topic: metadata[0]?.topicName || 'events-raw',
+        kafka_partition: metadata[0]?.partition,
         latency_ms: latency,
       }, 'Event ingested');
 
@@ -132,13 +167,28 @@ const app = Fastify({
         event_id: event.id,
       });
     } catch (error) {
+      const errorType = error instanceof Error ? error.name : 'UnknownError';
+      metrics.eventIngestionErrors.inc({ error_type: errorType });
+      if (!(error instanceof ZodError) &&
+        !(error instanceof ProjectMismatchError) &&
+        !(error instanceof MissingProjectError)) {
+        metrics.kafkaProduceErrors.inc({ topic: 'events-raw', error_type: errorType });
+      }
       req.log.error({ error }, 'Event ingestion failed');
 
-      if (error instanceof Error && 'issues' in error) {
+      if (error instanceof ZodError) {
         return reply.code(400).send({
           error: 'Validation failed',
-          details: error,
+          details: error.issues,
         });
+      }
+
+      if (error instanceof ProjectMismatchError) {
+        return reply.code(403).send({ error: error.message });
+      }
+
+      if (error instanceof MissingProjectError) {
+        return reply.code(400).send({ error: error.message });
       }
 
       return reply.code(500).send({
@@ -150,9 +200,14 @@ const app = Fastify({
   // Batch event ingestion endpoint
   app.post<{ Body: { events: Event[] } }>('/api/v1/events/batch', async (req, reply) => {
     // Auth check
-    await apiKeyAuth(db, redis)(req, reply);
+    const authenticated = await apiKeyAuth(db, redis)(req, reply);
+    if (!authenticated) {
+      return reply;
+    }
 
     const { events } = req.body;
+    const batchId = randomUUID();
+    const startTime = Date.now();
 
     if (!Array.isArray(events) || events.length === 0) {
       return reply.code(400).send({
@@ -168,33 +223,45 @@ const app = Fastify({
 
     try {
       const messages = events.map((eventData) => {
-        const validatedEvent = eventValidationSchema.parse(eventData);
-
-        const event = {
-          id: randomUUID(),
-          org_id: req.orgId,
-          project_id: req.projectId || validatedEvent.project_id,
-          event_name: validatedEvent.event_name,
-          user_id: validatedEvent.user_id,
-          session_id: validatedEvent.session_id || randomUUID(),
-          properties: validatedEvent.properties || {},
-          timestamp: validatedEvent.timestamp || new Date().toISOString(),
-        };
+        const event = bindEventToTenant(eventData, {
+          orgId: req.orgId,
+          projectId: req.projectId,
+        });
 
         return {
-          key: event.org_id,
+          key: kafkaKeyForEvent(event),
           value: JSON.stringify(event),
+          headers: {
+            trace_id: req.id,
+            request_id: req.id,
+            batch_id: batchId,
+          },
         };
       });
 
-      await producer.send({
+      const metadata = await producer.send({
         topic: 'events-raw',
         messages,
       });
 
+      const latency = Date.now() - startTime;
+      metrics.eventsIngestedBatch.inc(
+        { org_id: req.orgId, project_id: req.projectId || 'none', batch_size: String(events.length) },
+        events.length
+      );
+      metrics.eventIngestionDuration.observe({ type: 'batch' }, latency / 1000);
+      metrics.kafkaMessagesProduced.inc({ topic: 'events-raw' }, events.length);
+
       req.log.info({
         org_id: req.orgId,
+        project_id: req.projectId,
+        tenant: req.projectId ? `${req.orgId}:${req.projectId}` : req.orgId,
+        request_id: req.id,
+        trace_id: req.id,
+        batch_id: batchId,
         batch_size: events.length,
+        kafka_topic: metadata[0]?.topicName || 'events-raw',
+        kafka_partition: metadata[0]?.partition,
       }, 'Batch ingested');
 
       return reply.code(202).send({
@@ -202,7 +269,30 @@ const app = Fastify({
         count: events.length,
       });
     } catch (error) {
+      const errorType = error instanceof Error ? error.name : 'UnknownError';
+      metrics.eventIngestionErrors.inc({ error_type: errorType });
+      if (!(error instanceof ZodError) &&
+        !(error instanceof ProjectMismatchError) &&
+        !(error instanceof MissingProjectError)) {
+        metrics.kafkaProduceErrors.inc({ topic: 'events-raw', error_type: errorType });
+      }
       req.log.error({ error }, 'Batch ingestion failed');
+
+      if (error instanceof ZodError) {
+        return reply.code(400).send({
+          error: 'Validation failed',
+          details: error.issues,
+        });
+      }
+
+      if (error instanceof ProjectMismatchError) {
+        return reply.code(403).send({ error: error.message });
+      }
+
+      if (error instanceof MissingProjectError) {
+        return reply.code(400).send({ error: error.message });
+      }
+
       return reply.code(500).send({ error: 'Internal server error' });
     }
   });

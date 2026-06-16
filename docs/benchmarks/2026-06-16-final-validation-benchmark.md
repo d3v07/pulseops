@@ -1,0 +1,116 @@
+# PulseOps Benchmark Report: 2026-06-16
+
+Status: partial local validation report for run ID `2026-06-16-final-validation-benchmark`; not production-scale
+
+## Environment
+
+| Field | Value |
+| --- | --- |
+| Git commit | `112ba0414fa55bb431e814441e85ebd925107347` |
+| Dirty tree | yes |
+| Machine | Apple M4 Pro, 12 logical CPUs, 24.00 GiB host memory |
+| Docker resources | 12 CPUs, 7.65 GiB |
+| OS | Darwin 25.5.0 arm64 |
+| Node.js version | v25.3.0 |
+| PostgreSQL version | 16.13 |
+| Redis version | v=7.4.8 |
+| Kafka version | 4.2.0 |
+| PostgreSQL row count | 1254500 raw events |
+| Daily aggregate row count | 1214 rows |
+| Event partitions | 7 child partitions |
+| k6 version | k6 v2.0.0+dirty (commit/8c3be52cc1-dirty, go1.26.3, linux/arm64) (Docker fallback image grafana/k6:2.0.0) |
+| Dataset | local Docker dataset at report generation time |
+
+## Commands
+
+```bash
+# Command matching the run-specific evidence files currently present in this report:
+RUN_ID=2026-06-16-final-validation-benchmark node scripts/run-benchmark.js ingest hot dashboard cache
+RUN_ID=2026-06-16-final-validation-benchmark pnpm benchmark:report -- --run-id 2026-06-16-final-validation-benchmark --force
+
+# Full-suite command, if you want every row populated:
+RUN_ID=2026-06-16-final-validation-benchmark pnpm benchmark
+```
+
+Run-specific evidence files found for this report: ingest, hot, dashboard, cache.
+If only part of the suite was run, missing evidence stays marked as `not found` below.
+
+Validation note: the full `RUN_ID=2026-06-16-final-validation-benchmark pnpm benchmark` command was attempted. It completed the ingest and hot-tenant k6 suites, then failed at `benchmark:hot-db` because `scripts/measure-hot-tenant-db.ts` waits for Kafka lag to reach zero before measuring persisted hot-tenant rows. The observed lag at failure was 10,663,074 messages across 3 `events-raw` partitions. Dashboard and cache suites were run separately afterward for the same run ID. This report is therefore evidence for the completed k6/cache suites and for the validation blocker, not a complete full-suite benchmark.
+
+## Validation Gates
+
+| Gate | Result | Evidence |
+| --- | --- | --- |
+| `pnpm test` | passed | Unit tests passed across GraphQL API, ingest API, and worker |
+| `pnpm test:integration` | passed | Root integration tests plus ingest API and worker integration tests passed |
+| `pnpm test:load` | passed | `docs/benchmarks/evidence/ingest-throughput-2026-06-16-final-validation-test-load.json` |
+| `pnpm db:verify:fresh` | passed | Fresh PostgreSQL 16 migration proof completed with expected partitions, indexes, materialized view, and migration ledger |
+| `pnpm typecheck` | passed | TypeScript check passed across packages, services, and web |
+| `pnpm lint` | passed with warnings | No lint errors; warnings remain for existing `any`/console usage |
+| `pnpm health` | passed | PostgreSQL, Redis, Kafka, ingest API, GraphQL API, and worker reported healthy |
+| `pnpm benchmark` | partial/fail | Ingest and hot-tenant k6 suites completed; `benchmark:hot-db` failed waiting for Kafka lag to reach zero |
+
+## Results
+
+| Test | Command | Throughput | p50 latency | p95 latency | p99 latency | Error rate | Kafka lag | DB notes | Result |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Ingest throughput | `pnpm benchmark:ingest` | 100.03 req/s | 2.76 ms | 4.50 ms | 6.75 ms | 0.00% | not measured by this k6 row | 1501 requests | Measured; docs/benchmarks/evidence/ingest-throughput-2026-06-16-final-validation-benchmark.json |
+| Hot tenant | `pnpm benchmark:hot-tenant` | 8.75 req/s | 1.82 ms | 3.65 ms | 7.89 ms | 0.00% | not measured by this k6 row | 175 requests | Measured; docs/benchmarks/evidence/hot-tenant-2026-06-16-final-validation-benchmark.json |
+| Hot tenant DB evidence | `pnpm benchmark:hot-db` | not found | n/a | n/a | n/a | not found | not found | not found | Missing evidence file |
+| Dashboard query | `pnpm benchmark:dashboard` | 1830.61 req/s | 4.50 ms | 6.67 ms | 12.17 ms | 0.00% | not measured by this k6 row | 27464 requests | Measured; docs/benchmarks/evidence/dashboard-query-2026-06-16-final-validation-benchmark.json |
+| Dashboard cache | `pnpm benchmark:cache` | n/a | 2.07 ms | 10.83 ms | not captured | 0 GraphQL errors | n/a | cold 36.99 ms, 10 warm iterations | Measured; docs/benchmarks/evidence/dashboard-cache-2026-06-16-final-validation-benchmark.json |
+| Worker catch-up | `pnpm benchmark:worker` | not found | not found | not found | not found | not found | not found | not found | Missing evidence file |
+| Backpressure | `pnpm benchmark:backpressure` | not found | not found | not found | not found | not found | not measured by this k6 row | not found | Missing evidence file |
+
+## Run-Scoped Query Plans
+
+| Query | Plan file | Observation |
+| --- | --- | --- |
+| not found | not found | not found |
+
+## Reference Query Plans
+
+These saved EXPLAIN ANALYZE files are repository evidence, not generated by this benchmark report unless they explicitly mention run ID `2026-06-16-final-validation-benchmark`.
+
+| Query | Plan file | Observation |
+| --- | --- | --- |
+| aggregate-daily-dashboard | `docs/query-plans/2026-06-16-aggregate-daily-dashboard.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-aggregate-daily-dashboard | `docs/query-plans/2026-06-16-final-benchmark-smoke-aggregate-daily-dashboard.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-graphql-cache-path | `docs/query-plans/2026-06-16-final-benchmark-smoke-graphql-cache-path.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-materialized-dashboard | `docs/query-plans/2026-06-16-final-benchmark-smoke-materialized-dashboard.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-partition-pruning-24h | `docs/query-plans/2026-06-16-final-benchmark-smoke-partition-pruning-24h.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-partition-pruning-30d | `docs/query-plans/2026-06-16-final-benchmark-smoke-partition-pruning-30d.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-tenant-dashboard-chosen-index | `docs/query-plans/2026-06-16-final-benchmark-smoke-tenant-dashboard-chosen-index.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| final-benchmark-smoke-tenant-dashboard-index-disabled | `docs/query-plans/2026-06-16-final-benchmark-smoke-tenant-dashboard-index-disabled.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| materialized-dashboard | `docs/query-plans/2026-06-16-materialized-dashboard.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| partition-pruning-24h | `docs/query-plans/2026-06-16-partition-pruning-24h.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| partition-pruning-30d | `docs/query-plans/2026-06-16-partition-pruning-30d.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| tenant-dashboard-chosen-index | `docs/query-plans/2026-06-16-tenant-dashboard-chosen-index.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+| tenant-dashboard-index-disabled | `docs/query-plans/2026-06-16-tenant-dashboard-index-disabled.md` | Reference EXPLAIN ANALYZE evidence; cite separately from this benchmark run |
+
+## Evidence Files
+
+| File | Description |
+| --- | --- |
+| `docs/benchmarks/evidence/ingest-throughput-2026-06-16-final-validation-benchmark.json` | Raw k6 ingest summary JSON |
+| `docs/benchmarks/evidence/hot-tenant-2026-06-16-final-validation-benchmark.json` | Raw k6 hot-tenant summary JSON |
+| `docs/benchmarks/evidence/dashboard-query-2026-06-16-final-validation-benchmark.json` | Raw k6 dashboard-query summary JSON |
+| `docs/benchmarks/evidence/dashboard-cache-2026-06-16-final-validation-benchmark.json` | Cold/warm GraphQL cache JSON measurement |
+
+## Claims Allowed From This Run
+
+- The numbers in the table are local measurements for run ID `2026-06-16-final-validation-benchmark` only.
+- Kafka decoupling can be discussed when ingest acceptance and worker catch-up or lag evidence are both present.
+- Cache claims are limited to the cold/warm GraphQL measurement if the dashboard cache evidence file exists.
+- Worker throughput claims are limited to the bounded worker catch-up workload if the worker evidence file exists.
+- Hot-tenant database claims are limited to the aggregate-key pressure, representative EXPLAIN timings, reconciliation status, and after-run PostgreSQL snapshot in the hot-tenant DB evidence file if present.
+- Query plan claims from this run require run-scoped files above. Otherwise cite the reference query-plan files separately.
+
+## Claims Not Supported By This Run
+
+- Do not claim production scale, production readiness, or a fixed capacity limit.
+- Do not extrapolate beyond the exact workload, machine, Docker resources, and dataset above.
+- Do not claim long-duration or million-event tenant-skew behavior unless that evidence file is present.
+- Do not claim realistic cache hit ratio from a cold/warm smoke measurement.
+- Do not claim Kafka lag limits beyond the captured lag evidence.
+- The fallback k6 runner is pinned to `grafana/k6:2.0.0`; record a new exact version if you override it or use a local k6 binary.

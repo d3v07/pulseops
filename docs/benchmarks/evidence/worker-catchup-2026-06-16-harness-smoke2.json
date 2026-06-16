@@ -1,0 +1,85 @@
+{
+  "run_id": "2026-06-16-harness-smoke2",
+  "captured_at": "2026-06-16T19:17:15.897Z",
+  "requested_events": 10,
+  "accepted_events": 10,
+  "persisted_events": 29,
+  "batch_size": 10,
+  "batch_statuses": {
+    "202": 1
+  },
+  "acceptance_duration_ms": 61.357,
+  "catchup_duration_ms": 211.322,
+  "accepted_events_per_second": 162.98,
+  "persisted_events_per_second_until_caught_up": 137.23,
+  "kafka_lag_before": {
+    "captured_at": "2026-06-16T19:17:14.455Z",
+    "partitions": [
+      {
+        "topic": "events-raw",
+        "partition": 0,
+        "current_offset": 203729,
+        "log_end_offset": 203729,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 1,
+        "current_offset": 204589,
+        "log_end_offset": 204589,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 2,
+        "current_offset": 203726,
+        "log_end_offset": 203726,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0
+  },
+  "kafka_lag_after": {
+    "captured_at": "2026-06-16T19:17:15.892Z",
+    "partitions": [
+      {
+        "topic": "events-raw",
+        "partition": 0,
+        "current_offset": 203734,
+        "log_end_offset": 203734,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 1,
+        "current_offset": 204591,
+        "log_end_offset": 204591,
+        "lag": 0
+      },
+      {
+        "topic": "events-raw",
+        "partition": 2,
+        "current_offset": 203729,
+        "log_end_offset": 203729,
+        "lag": 0
+      }
+    ],
+    "total_lag": 0
+  },
+  "batches": [
+    {
+      "status": 202,
+      "accepted": 10,
+      "duration_ms": 60.82
+    }
+  ],
+  "samples": [
+    {
+      "elapsed_ms": 211.322,
+      "persisted_events": 29,
+      "kafka_lag": 0,
+      "active_db_connections": 1
+    }
+  ],
+  "safe_claim_note": "Local worker catch-up smoke measurement from HTTP acceptance through Kafka to persisted PostgreSQL rows."
+}
